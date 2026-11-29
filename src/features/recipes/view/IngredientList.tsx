@@ -52,7 +52,7 @@ export function IngredientList({
                 onClick={() => onFactorChange(1)}
                 aria-label={t('resetAmounts')}
                 title={t('resetAmounts')}
-                className="text-primary text-sm font-medium px-1"
+                className="text-primary text-sm font-medium px-1 animate-in fade-in-0 zoom-in-95 duration-150 motion-reduce:animate-none"
               >
                 ×{formatAmount(factor, separator)}
               </button>

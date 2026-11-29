@@ -61,7 +61,7 @@ export default function SettingsPage() {
         {editor && (
           <>
             {!configLoading && (
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-2 animate-in fade-in-0 duration-150 motion-reduce:animate-none">
                 <Label>{t('language')}</Label>
                 <Select onValueChange={handleLanguageChange} value={config?.language}>
                   <SelectTrigger className="w-48">

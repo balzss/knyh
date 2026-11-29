@@ -86,8 +86,8 @@ export function RecipeCard({
           selectionMode && !isDropdownOpen
             ? 'opacity-100'
             : isHovered && !isDropdownOpen
-              ? 'max-sm:opacity-0 max-sm:invisible'
-              : 'opacity-0 invisible'
+              ? 'max-sm:opacity-0 max-sm:pointer-events-none'
+              : 'opacity-0 pointer-events-none'
         )}
       >
         {onSelect && (
@@ -117,7 +117,7 @@ export function RecipeCard({
           setIsHovered(false)
         }
       }}
-      className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:rounded-md relative flex flex-col gap-3 p-3 sm:p-4 ${inDevelopment ? 'border-transparent' : isSelected ? 'border-primary' : ''} ${selectionMode ? 'cursor-pointer select-none' : ''}`}
+      className={`transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:rounded-md relative flex flex-col gap-3 p-3 sm:p-4 ${inDevelopment ? 'border-transparent' : isSelected ? 'border-primary' : ''} ${selectionMode ? 'cursor-pointer select-none' : ''}`}
       tabIndex={0}
       onClick={selectionMode ? () => onSelect?.(!isSelected) : undefined}
       {...longPressBind}
@@ -181,7 +181,7 @@ export function RecipeCard({
           </div>
         )}
         <div
-          className={`ml-auto flex gap-2 [&_a]:h-7 [&_a]:w-7 [&_button]:h-7 [&_button]:w-7 ${isHovered || isDropdownOpen ? 'opacity-100' : 'sm:opacity-0 sm:invisible'} ${selectionMode ? 'invisible' : ''} transition-all duration-100 ease-in-out`}
+          className={`ml-auto flex gap-2 [&_a]:h-7 [&_a]:w-7 [&_button]:h-7 [&_button]:w-7 ${isHovered || isDropdownOpen ? 'opacity-100' : 'sm:opacity-0 sm:pointer-events-none'} ${selectionMode ? 'invisible' : ''} transition-all duration-100 ease-in-out`}
         >
           <RecipeCardActions
             recipeData={recipeData}

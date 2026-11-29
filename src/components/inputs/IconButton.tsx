@@ -58,7 +58,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
                 {showDot && (
                   <span
                     aria-hidden
-                    className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-primary ring-2 ring-background"
+                    className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-primary ring-2 ring-background animate-in fade-in-0 zoom-in-50 duration-150 motion-reduce:animate-none"
                   />
                 )}
               </>

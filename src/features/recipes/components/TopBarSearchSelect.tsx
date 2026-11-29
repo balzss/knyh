@@ -110,18 +110,29 @@ function DisplayOptionsMenu() {
             </SelectContent>
           </Select>
         </div>
-        {layout === 'grid' && (
-          <div className="flex items-center justify-between h-10">
-            <Label htmlFor="layoutSelect">{t('maxCols', { cols: gridCols })}</Label>
-            <Slider
-              value={[gridCols - GRID_COLS_RANGE.min]}
-              max={GRID_COLS_RANGE.max - GRID_COLS_RANGE.min}
-              step={1}
-              className="w-[180px]"
-              onValueChange={(value) => update({ gridCols: value[0] + GRID_COLS_RANGE.min })}
-            />
-          </div>
-        )}
+        <AnimatePresence initial={false}>
+          {layout === 'grid' && (
+            <motion.div
+              key="grid-cols"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.15, ease: 'easeOut' }}
+              className="overflow-hidden"
+            >
+              <div className="flex items-center justify-between h-10">
+                <Label htmlFor="layoutSelect">{t('maxCols', { cols: gridCols })}</Label>
+                <Slider
+                  value={[gridCols - GRID_COLS_RANGE.min]}
+                  max={GRID_COLS_RANGE.max - GRID_COLS_RANGE.min}
+                  step={1}
+                  className="w-[180px]"
+                  onValueChange={(value) => update({ gridCols: value[0] + GRID_COLS_RANGE.min })}
+                />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </PopoverContent>
     </Popover>
   )

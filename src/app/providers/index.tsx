@@ -3,6 +3,7 @@ import { QueryClient } from '@tanstack/react-query'
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister'
 import { del, get, set } from 'idb-keyval'
+import { MotionConfig } from 'motion/react'
 import { clearRecipeDraft } from '@/features/recipes/lib/recipe-draft-cache'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { Toaster } from '@/components/ui/sonner'
@@ -59,7 +60,9 @@ export default function Providers({ children }: { children: ReactNode }) {
             <EditModeProvider>
               <ConfirmDialogProvider>
                 <NavigationGuardProvider>
-                  <SidebarProvider>{children}</SidebarProvider>
+                  <MotionConfig reducedMotion="user">
+                    <SidebarProvider>{children}</SidebarProvider>
+                  </MotionConfig>
                   <Toaster
                     toastOptions={{ style: { padding: '0.5rem 1rem' } }}
                     // Keep toasts above the bottom nav (4rem, 1px border, safe area) on phones.

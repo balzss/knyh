@@ -1,6 +1,7 @@
 import { useState, useDeferredValue, useMemo } from 'react'
 import { useTranslations } from 'use-intl'
 import { Archive, ListChecks, FilePlus, BookOpenText, Hammer, CircleCheck } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
 import { Button } from '@/components/ui/button'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { PageShell } from '@/app/layout/PageShell'
@@ -82,16 +83,24 @@ export default function HomePage() {
   )
 
   const renderCard = (recipe: Recipe, contentMatch?: ContentMatch) => (
-    <RecipeCard
+    <motion.div
       key={recipe.id}
-      highlight={searchTerm}
-      contentMatch={contentMatch}
-      selectionMode={selection.length > 0}
-      tags={recipe.tags}
-      recipeData={recipe}
-      isSelected={selection.includes(recipe.id)}
-      onSelect={editor ? (selected) => select(recipe.id, selected) : undefined}
-    />
+      layout
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.15, ease: 'easeOut' }}
+    >
+      <RecipeCard
+        highlight={searchTerm}
+        contentMatch={contentMatch}
+        selectionMode={selection.length > 0}
+        tags={recipe.tags}
+        recipeData={recipe}
+        isSelected={selection.includes(recipe.id)}
+        onSelect={editor ? (selected) => select(recipe.id, selected) : undefined}
+      />
+    </motion.div>
   )
 
   const handleTagFilterChange = (newTags: Tag[]) => {
@@ -183,25 +192,41 @@ export default function HomePage() {
         </div>
       }
     >
-      {tagParam && (
-        <TagEditor
-          label={t('filter')}
-          buttonLabel={t('selectTag')}
-          tags={filterTags}
-          onTagChange={handleTagFilterChange}
-          className={`m-auto p-3 pb-0 w-full ${layout === 'list' ? 'max-w-2xl' : 'max-w-7xl'}`}
-        />
-      )}
-      {searching && filtersActive && (
-        <p
-          className={`m-auto px-3 pt-3 w-full text-sm text-muted-foreground ${layout === 'list' ? 'max-w-2xl' : 'max-w-7xl'}`}
-        >
-          {t('searchingAll')}
-        </p>
-      )}
+      <AnimatePresence initial={false}>
+        {tagParam && (
+          <motion.div
+            key="tag-filter"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.15, ease: 'easeOut' }}
+            className="overflow-hidden"
+          >
+            <TagEditor
+              label={t('filter')}
+              buttonLabel={t('selectTag')}
+              tags={filterTags}
+              onTagChange={handleTagFilterChange}
+              className={`m-auto p-3 pb-0 w-full ${layout === 'list' ? 'max-w-2xl' : 'max-w-7xl'}`}
+            />
+          </motion.div>
+        )}
+        {searching && filtersActive && (
+          <motion.p
+            key="searching-all"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.15, ease: 'easeOut' }}
+            className={`m-auto px-3 pt-3 w-full overflow-hidden text-sm text-muted-foreground ${layout === 'list' ? 'max-w-2xl' : 'max-w-7xl'}`}
+          >
+            {t('searchingAll')}
+          </motion.p>
+        )}
+      </AnimatePresence>
       <PageLayout variant={layout} maxCols={layoutGridCols} loading={recipesLoading}>
         {filteredRecipes.length > 0 ? (
-          <>
+          <AnimatePresence mode="popLayout" initial={false}>
             {searching
               ? [
                   ...readyTitleMatches.map((recipe) => renderCard(recipe)),
@@ -209,9 +234,10 @@ export default function HomePage() {
                   ...contentMatches.map(({ recipe, match }) => renderCard(recipe, match)),
                 ]
               : recipes.map((recipe) => renderCard(recipe))}
-          </>
+          </AnimatePresence>
         ) : (
           <EmptyState
+            className="animate-in fade-in-0 duration-150 motion-reduce:animate-none"
             title={
               searching
                 ? t('noSearchResults')

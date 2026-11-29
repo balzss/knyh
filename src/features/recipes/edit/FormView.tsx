@@ -179,7 +179,11 @@ export function FormView({
               },
             })}
           />
-          {errors.title && <p className="text-sm text-red-500">{errors.title.message}</p>}
+          {errors.title && (
+            <p className="text-sm text-red-500 animate-in fade-in-0 slide-in-from-top-1 duration-150 motion-reduce:animate-none">
+              {errors.title.message}
+            </p>
+          )}
         </div>
 
         <Controller

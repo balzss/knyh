@@ -158,6 +158,7 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
             <Button
               type="button"
               size="sm"
+              className="animate-in fade-in-0 duration-150 motion-reduce:animate-none"
               variant={saveAction.disabled ? 'ghost' : 'default'}
               aria-label={saveAction.label}
               disabled={saveAction.disabled}

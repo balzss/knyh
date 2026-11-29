@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { useTranslations } from 'use-intl'
 import { X } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { IconButton } from '@/components/inputs/IconButton'
@@ -38,21 +39,28 @@ export function TagEditor({
     <div className={cn('flex flex-col gap-2', className)}>
       <Label>{label}</Label>
       <div className="flex flex-wrap gap-2">
-        {tags.map((tag) => (
-          <Badge
-            key={tag.id}
-            className="flex pl-5 pr-2 rounded-3xl gap-1 text-sm h-9"
-            variant="outline"
-          >
-            {tag.displayName}
-            <IconButton
-              icon={<X />}
-              tooltip={t('removeFromRecipe')}
-              iconSize="small"
-              onClick={() => onTagChange(tags.filter((other) => other.id !== tag.id))}
-            />
-          </Badge>
-        ))}
+        <AnimatePresence initial={false}>
+          {tags.map((tag) => (
+            <motion.div
+              key={tag.id}
+              layout
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ duration: 0.15, ease: 'easeOut' }}
+            >
+              <Badge className="flex pl-5 pr-2 rounded-3xl gap-1 text-sm h-9" variant="outline">
+                {tag.displayName}
+                <IconButton
+                  icon={<X />}
+                  tooltip={t('removeFromRecipe')}
+                  iconSize="small"
+                  onClick={() => onTagChange(tags.filter((other) => other.id !== tag.id))}
+                />
+              </Badge>
+            </motion.div>
+          ))}
+        </AnimatePresence>
         <TagPicker
           selectedIds={selectedIds}
           onPick={(tag) => onTagChange(sortTags([...tagsRef.current, tag]))}

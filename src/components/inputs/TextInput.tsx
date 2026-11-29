@@ -90,6 +90,7 @@ export function TextInput({
             icon={<X />}
             tooltip="Clear input field"
             iconSize="small"
+            className="animate-in fade-in-0 duration-150 motion-reduce:animate-none"
             onClick={handleClear}
             type="button"
           />

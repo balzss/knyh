@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslations } from 'use-intl'
 import { Archive, ArchiveRestore, Trash2, BookOpenText, ListChecks } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
 import { Button } from '@/components/ui/button'
 import { Link } from 'react-router-dom'
 import { PageShell } from '@/app/layout/PageShell'
@@ -95,6 +96,7 @@ export default function ArchivePage() {
       <PageLayout variant={selectedLayout} loading={recipesLoading}>
         {recipes.length === 0 && (
           <EmptyState
+            className="animate-in fade-in-0 duration-150 motion-reduce:animate-none"
             title={t('emptyTitle')}
             description={t('emptyDescription')}
             icon={Archive}
@@ -107,11 +109,17 @@ export default function ArchivePage() {
             }
           />
         )}
-        {recipes.length > 0 &&
-          recipes.map((recipe: Recipe) => {
-            return (
+        <AnimatePresence mode="popLayout" initial={false}>
+          {recipes.map((recipe: Recipe) => (
+            <motion.div
+              key={recipe.id}
+              layout
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15, ease: 'easeOut' }}
+            >
               <RecipeCard
-                key={recipe.id}
                 selectionMode={selection.length > 0}
                 recipeData={recipe}
                 tags={recipe.tags}
@@ -119,8 +127,9 @@ export default function ArchivePage() {
                 onSelect={editor ? (selected) => select(recipe.id, selected) : undefined}
                 archivedMode
               />
-            )
-          })}
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </PageLayout>
     </PageShell>
   )

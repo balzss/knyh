@@ -86,7 +86,11 @@ function RenameTagForm({ tag, onClose }: { tag: Tag; onClose: () => void }) {
               aria-describedby={error ? 'rename-tag-error' : undefined}
             />
             {error && (
-              <p id="rename-tag-error" role="alert" className="text-sm text-red-500">
+              <p
+                id="rename-tag-error"
+                role="alert"
+                className="text-sm text-red-500 animate-in fade-in-0 slide-in-from-top-1 duration-150 motion-reduce:animate-none"
+              >
                 {error}
               </p>
             )}

@@ -85,14 +85,23 @@ function ScaleForm({
               aria-describedby={error ? 'scale-error' : undefined}
             />
             {error && (
-              <p id="scale-error" role="alert" className="text-sm text-red-500">
+              <p
+                id="scale-error"
+                role="alert"
+                className="text-sm text-red-500 animate-in fade-in-0 slide-in-from-top-1 duration-150 motion-reduce:animate-none"
+              >
                 {t('invalid')}
               </p>
             )}
           </div>
           <div className="flex justify-end gap-3">
             {factor !== 1 && (
-              <Button type="button" variant="ghost" className="mr-auto" onClick={() => apply(1)}>
+              <Button
+                type="button"
+                variant="ghost"
+                className="mr-auto animate-in fade-in-0 duration-150 motion-reduce:animate-none"
+                onClick={() => apply(1)}
+              >
                 {t('reset')}
               </Button>
             )}
