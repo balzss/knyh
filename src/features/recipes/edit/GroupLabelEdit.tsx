@@ -14,6 +14,8 @@ type GroupLabelEditProps = {
   label: string
   onLabelChange: (newLabel: string) => void
   isInEditMode: boolean
+  /** An empty label is valid when the group is the only one, it just means "unnamed". */
+  allowEmpty?: boolean
   actions?: Action[]
 }
 
@@ -21,6 +23,7 @@ export function GroupLabelEdit({
   label,
   onLabelChange,
   isInEditMode,
+  allowEmpty = false,
   actions = [],
 }: GroupLabelEditProps) {
   const [isInErrorState, setIsInErrorState] = useState<boolean>(false)
@@ -40,22 +43,31 @@ export function GroupLabelEdit({
     selection?.addRange(range)
   }
 
+  // Saves the label, or flags the error and keeps focus when an empty label isn't allowed
+  const commitLabel = () => {
+    const text = labelRef.current?.textContent ?? ''
+    if (text === '' && !allowEmpty) {
+      setIsInErrorState(true)
+      labelRef.current?.focus()
+      myToast({ message: 'Ingredient groups must have a name' })
+      return false
+    }
+    setFocused(false)
+    onLabelChange(text)
+    return true
+  }
+
   const handleBlur = (e: React.FocusEvent<HTMLSpanElement>) => {
     if (e.currentTarget.parentNode?.contains(e.relatedTarget)) {
       labelRef.current?.focus()
       return
     }
-    if (labelRef.current?.textContent === '') {
+    if (!commitLabel()) {
       e.preventDefault()
-      setIsInErrorState(true)
-      labelRef.current?.focus()
-      myToast({ message: 'Ingredient groups must have a name' })
       return
     }
-    setFocused(false)
     const selection = window.getSelection()
     selection?.removeAllRanges()
-    onLabelChange(labelRef.current?.textContent as string)
   }
 
   const handleInput = () => {
@@ -66,9 +78,7 @@ export function GroupLabelEdit({
     e.preventDefault() // Prevent form submission
     e.stopPropagation() // Prevent event bubbling
     if (focused) {
-      setFocused(false)
-      onLabelChange(labelRef.current?.textContent as string)
-      labelRef.current?.blur()
+      if (commitLabel()) labelRef.current?.blur()
     } else {
       labelRef.current?.focus()
     }

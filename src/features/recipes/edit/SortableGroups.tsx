@@ -75,7 +75,12 @@ export function SortableGroups({ data, onDataChange, defaultLabel }: SortableGro
       if (!(await confirmDelete({ name: group.label }))) return
     }
     idsRef.current.splice(index, 1)
-    onDataChange(groupData.filter((_, i) => i !== index))
+    const remaining = groupData.filter((_, i) => i !== index)
+    if (remaining.length === 1 && remaining[0].label === defaultLabel) {
+      // Undo the default label that adding a second group gave the first one
+      remaining[0] = { ...remaining[0], label: '' }
+    }
+    onDataChange(remaining)
   }
 
   // A lone group keeps its label editor when it has a label, so the label isn't hidden from view
@@ -102,6 +107,7 @@ export function SortableGroups({ data, onDataChange, defaultLabel }: SortableGro
                 {showLabels && (
                   <GroupLabelEdit
                     isInEditMode={true}
+                    allowEmpty={groupData.length === 1}
                     label={group.label}
                     onLabelChange={(newValue) => handleGroupLabelChange(index, newValue)}
                     actions={[
