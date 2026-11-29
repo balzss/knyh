@@ -9,14 +9,27 @@ import {
   normalizeImportData,
   validateUniqueIds,
 } from '../shared/import-validation'
+import {
+  MAX_GROUP_LABEL_LENGTH,
+  MAX_INGREDIENT_GROUPS,
+  MAX_INGREDIENT_LENGTH,
+  normalizeIngredients,
+} from '../shared/ingredients'
 import { recipeToMarkdown } from '../shared/recipe-markdown'
 import { MAX_TAG_NAME_LENGTH, normalizeTagName } from '../shared/tag-name'
 
-const groupSchema = z.object({ label: z.string(), items: z.array(z.string()) })
+const groupSchema = z.object({
+  label: z.string().max(MAX_GROUP_LABEL_LENGTH),
+  items: z.array(z.string().max(MAX_INGREDIENT_LENGTH)),
+})
 
 const recipeSchema = z.object({
   title: z.string().trim().min(1).max(500),
-  ingredients: z.array(groupSchema).default([]),
+  ingredients: z
+    .array(groupSchema)
+    .max(MAX_INGREDIENT_GROUPS)
+    .transform(normalizeIngredients)
+    .default([]),
   instructions: z.array(z.string()).default([]),
   // Optional with no default, so a save that leaves it out keeps what is stored
   notes: z.array(z.string()).optional(),

@@ -1,29 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import {
-  RECIPE_STATUSES,
-  type DatabaseSchema,
-  type Tag,
-  type UserConfig,
-  type GroupData,
-} from './types'
+import { RECIPE_STATUSES, type DatabaseSchema, type Tag, type UserConfig } from './types'
+import { isGroupData, normalizeIngredients, parseStoredIngredients } from './ingredients'
 import { normalizeTotalTime } from './time'
 
 /**
  * Validation functions for import data
  */
-
-function isValidGroupData(obj: unknown): obj is GroupData {
-  if (typeof obj !== 'object' || obj === null) return false
-  const record = obj as Record<string, unknown>
-
-  return (
-    'label' in record &&
-    typeof record.label === 'string' &&
-    'items' in record &&
-    Array.isArray(record.items) &&
-    record.items.every((item: unknown) => typeof item === 'string')
-  )
-}
 
 function isValidTag(obj: unknown): obj is Tag {
   if (typeof obj !== 'object' || obj === null) return false
@@ -70,12 +52,9 @@ function isValidImportRecipe(obj: unknown): obj is any {
 
   // Validate ingredients (either GroupData[] or string[])
   const ingredients = record.ingredients as unknown[]
-  const validIngredients = ingredients.every((ing) => {
-    // Support legacy string[] format
-    if (typeof ing === 'string') return true
-    // Support new GroupData format
-    return isValidGroupData(ing)
-  })
+  // Either format, never a mix: legacy string[] or GroupData[]
+  const validIngredients =
+    ingredients.every((ing) => typeof ing === 'string') || ingredients.every(isGroupData)
 
   if (!validIngredients) return false
 
@@ -121,14 +100,7 @@ export function normalizeImportData(data: any): DatabaseSchema {
     ...data,
     recipes: data.recipes.map((recipe: any) => {
       // Normalize ingredients to GroupData[] format
-      let ingredients = recipe.ingredients
-      if (
-        Array.isArray(ingredients) &&
-        ingredients.length > 0 &&
-        typeof ingredients[0] === 'string'
-      ) {
-        ingredients = [{ label: '', items: ingredients }]
-      }
+      const ingredients = normalizeIngredients(parseStoredIngredients(recipe.ingredients))
 
       // Normalize tags to Tag[] format
       let tags = recipe.tags

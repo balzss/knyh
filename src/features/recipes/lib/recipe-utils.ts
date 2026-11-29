@@ -1,5 +1,6 @@
 // Recipe parsing & serialization utilities extracted from raw-view for reuse.
 import { RECIPE_STATUSES, type GroupData, type RecipeStatus } from '@shared/types'
+import { normalizeIngredients } from '@shared/ingredients'
 import { normalizeTotalTime } from '@shared/time'
 
 type ParsedRecipe = {
@@ -14,6 +15,7 @@ type ParsedRecipe = {
 }
 
 const NOTES_HEADING = /^##\s+notes\s*$/i
+const INGREDIENT_GROUP_HEADING = /^###\s+(.+)$/
 
 /**
  * Parse a markdown document that may contain one or multiple recipes.
@@ -90,16 +92,38 @@ export function parseSingleRecipe(md: string): ParsedRecipe | null {
 
   while (i < lines.length && lines[i].trim() === '') i++
 
-  const ingredients: string[] = []
+  // Bullets are ingredients; a `### Label` heading starts a new group. A bare bullet is skipped,
+  // and one blank line is tolerated when a heading follows it.
+  const ingredients: GroupData[] = []
+  let group: GroupData | null = null
   while (i < lines.length) {
     const line = lines[i].trim()
-    if (line === '') break
-    if (/^[-*]\s+/.test(line)) {
-      ingredients.push(line.replace(/^[-*]\s+/, '').trim())
-      i++
-      continue
+    if (line === '') {
+      let next = i
+      while (next < lines.length && lines[next].trim() === '') next++
+      if (group && INGREDIENT_GROUP_HEADING.test(lines[next]?.trim() ?? '')) {
+        i = next
+        continue
+      }
+      break
     }
-    break
+    const heading = INGREDIENT_GROUP_HEADING.exec(line)
+    if (heading) {
+      group = { label: heading[1].trim(), items: [] }
+      ingredients.push(group)
+    } else if (/^[-*](\s|$)/.test(line)) {
+      const item = line.replace(/^[-*]\s*/, '').trim()
+      if (item) {
+        if (!group) {
+          group = { label: '', items: [] }
+          ingredients.push(group)
+        }
+        group.items.push(item)
+      }
+    } else {
+      break
+    }
+    i++
   }
 
   while (i < lines.length && lines[i].trim() === '') i++
@@ -126,24 +150,11 @@ export function parseSingleRecipe(md: string): ParsedRecipe | null {
 
   return {
     title,
-    ingredients: ingredients.length ? [{ label: '', items: ingredients }] : [], // Convert string[] to GroupData[]
+    ingredients: normalizeIngredients(ingredients),
     instructions,
     notes,
     yield: yieldValue,
     totalTime: totalTimeValue,
     status: statusValue,
   }
-}
-
-/**
- * Markdown has no ingredient groups. When its flattened list of ingredients still matches the
- * previous one, keep the previous groups so a round trip through markdown doesn't flatten them.
- */
-export function mergeIngredientGroups(
-  previous: GroupData[] | undefined,
-  next: GroupData[]
-): GroupData[] {
-  const flatten = (groups: GroupData[]) => groups.flatMap((group) => group.items)
-  const unchanged = previous && JSON.stringify(flatten(previous)) === JSON.stringify(flatten(next))
-  return unchanged ? previous : next
 }

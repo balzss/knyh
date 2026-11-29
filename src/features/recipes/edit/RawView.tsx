@@ -15,7 +15,7 @@ import { useRecipeMutations } from '@/features/recipes/hooks/use-recipe-mutation
 import { getErrorMessage } from '@/lib/utils'
 import { getRecipeEditUrl } from '@/lib/urls'
 import type { Recipe, RecipeDraft } from '@shared/types'
-import { parseMarkdown, mergeIngredientGroups } from '@/features/recipes/lib/recipe-utils'
+import { parseMarkdown } from '@/features/recipes/lib/recipe-utils'
 import { recipeToMarkdown } from '@shared/recipe-markdown'
 import { clearRecipeDraft } from '@/features/recipes/lib/recipe-draft-cache'
 import type { DraftGetter } from './use-save-action'
@@ -47,8 +47,8 @@ export function RawView({ initialRecipe, draft, draftGetter, onSaveActionChange 
   const isMultipleRecipes = parsed.length > 1
   const firstRecipe = parsed[0] || null
 
-  // Let the parent read the markdown when switching to form mode. Tags and ingredient groups
-  // can't be written in markdown, so they come from what the markdown was based on.
+  // Let the parent read the markdown when switching to form mode. Tags can't be written in
+  // markdown, so they come from what the markdown was based on.
   useEffect(() => {
     if (!draftGetter) return
     draftGetter.current = () => {
@@ -57,7 +57,7 @@ export function RawView({ initialRecipe, draft, draftGetter, onSaveActionChange 
       const [recipe] = parsed
       return {
         title: recipe.title,
-        ingredients: mergeIngredientGroups(base?.ingredients, recipe.ingredients),
+        ingredients: recipe.ingredients,
         instructions: recipe.instructions,
         notes: recipe.notes,
         tags: base?.tags ?? [],

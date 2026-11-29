@@ -1,4 +1,5 @@
 import { sortTags, type GroupData, type RecipeStatus, type Tag } from '../../shared/types'
+import { parseStoredIngredients } from '../../shared/ingredients'
 import { generateId } from '../../shared/id'
 
 /** A recipe as sent over the wire: dates are ISO strings. */
@@ -64,10 +65,18 @@ async function tagsByRecipe(db: D1Database, recipeId?: string): Promise<Map<stri
   return map
 }
 
+function safeJsonParse(text: string): unknown {
+  try {
+    return JSON.parse(text)
+  } catch {
+    return null
+  }
+}
+
 const toRecipe = (row: RecipeRow, tags: Tag[]): RecipeJson => ({
   id: row.id,
   title: row.title,
-  ingredients: JSON.parse(row.ingredients),
+  ingredients: parseStoredIngredients(safeJsonParse(row.ingredients)),
   instructions: JSON.parse(row.instructions),
   notes: JSON.parse(row.notes),
   tags,

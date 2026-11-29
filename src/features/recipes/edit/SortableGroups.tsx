@@ -5,6 +5,7 @@ import { useTranslations } from 'use-intl'
 import { ArrowUp, ArrowDown, ListX, ListPlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SortableList } from '@/components/inputs/SortableList'
+import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { GroupLabelEdit } from './GroupLabelEdit'
 import type { GroupData } from '@shared/types'
 
@@ -19,6 +20,7 @@ const emptyGroups: GroupData[] = [{ label: '', items: [] }]
 
 export function SortableGroups({ data, onDataChange, defaultLabel }: SortableGroupsProps) {
   const t = useTranslations('FormView')
+  const { confirmDelete } = useConfirmDialog()
 
   // Always ensure at least one group is present
   const groupData = data.length === 0 ? emptyGroups : data
@@ -62,15 +64,22 @@ export function SortableGroups({ data, onDataChange, defaultLabel }: SortableGro
     onDataChange(newData)
   }
 
-  const handleRemoveGroup = (index: number) => {
+  const handleRemoveGroup = async (index: number) => {
     // Prevent removing the last group - always keep at least one
     if (groupData.length <= 1) {
       return
     }
+    // Removing a group takes its ingredients with it
+    const group = groupData[index]
+    if (group.items.some((item) => item.trim() !== '')) {
+      if (!(await confirmDelete({ name: group.label }))) return
+    }
     idsRef.current.splice(index, 1)
-    const newData = groupData.filter((_, i) => i !== index)
-    onDataChange(newData)
+    onDataChange(groupData.filter((_, i) => i !== index))
   }
+
+  // A lone group keeps its label editor when it has a label, so the label isn't hidden from view
+  const showLabels = groupData.length > 1 || groupData[0].label !== ''
 
   const isAddGroupDisabled = groupData.at(-1)?.items.length === 0
 
@@ -90,7 +99,7 @@ export function SortableGroups({ data, onDataChange, defaultLabel }: SortableGro
                 exit={{ opacity: 0, scale: 0.96 }}
                 transition={{ duration: 0.2, ease: 'easeOut' }}
               >
-                {groupData.length > 1 && (
+                {showLabels && (
                   <GroupLabelEdit
                     isInEditMode={true}
                     label={group.label}
@@ -111,15 +120,17 @@ export function SortableGroups({ data, onDataChange, defaultLabel }: SortableGro
                       {
                         tooltip: 'Remove group',
                         icon: <ListX />,
+                        disabled: groupData.length <= 1,
                         onClick: () => handleRemoveGroup(index),
                       },
                     ]}
                   />
                 )}
                 <SortableList
-                  label={groupData.length === 1 ? defaultLabel : ''}
+                  label={showLabels ? '' : defaultLabel}
                   addItemLabel={t('addIngredient')}
                   items={group.items}
+                  removeEmptyOnBlur
                   onItemsChange={(newItems) => handleItemsChange(index, newItems)}
                 />
               </motion.div>

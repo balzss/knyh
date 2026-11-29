@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { normalizeImportData, validateUniqueIds } from '../import-validation'
+import { isValidDatabaseSchema, normalizeImportData, validateUniqueIds } from '../import-validation'
 
 const library = (recipe: Record<string, unknown>) => ({
   recipes: [
@@ -15,6 +15,33 @@ const library = (recipe: Record<string, unknown>) => ({
   tags: [],
   userConfig: { name: 'KONYHA', language: 'en' },
   shoppingList: [],
+})
+
+describe('ingredients on import', () => {
+  it('wraps legacy string lists in one group', () => {
+    const [recipe] = normalizeImportData(library({ ingredients: ['flour', 'milk'] })).recipes
+    expect(recipe.ingredients).toEqual([{ label: '', items: ['flour', 'milk'] }])
+  })
+
+  it('keeps groups and removes empty entries', () => {
+    const ingredients = [
+      { label: 'Dough', items: ['flour', ''] },
+      { label: 'Sauce', items: ['tomato'] },
+    ]
+    expect(normalizeImportData(library({ ingredients })).recipes[0].ingredients).toEqual([
+      { label: 'Dough', items: ['flour'] },
+      { label: 'Sauce', items: ['tomato'] },
+    ])
+  })
+
+  it('rejects a list that mixes text and groups', () => {
+    const mixed = library({ ingredients: ['flour', { label: 'Sauce', items: ['tomato'] }] })
+    expect(isValidDatabaseSchema(mixed)).toBe(false)
+  })
+
+  it('rejects malformed groups', () => {
+    expect(isValidDatabaseSchema(library({ ingredients: [{ label: 'x' }] }))).toBe(false)
+  })
 })
 
 describe('normalizeImportData notes', () => {

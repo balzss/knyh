@@ -1,3 +1,4 @@
+import { isGroupData } from '@shared/ingredients'
 import type { RecipeDraft } from '@shared/types'
 
 const STORAGE_KEY = 'knyh:new-recipe-draft'
@@ -6,7 +7,10 @@ const STORAGE_KEY = 'knyh:new-recipe-draft'
 export function loadRecipeDraft(): RecipeDraft | null {
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
-    return stored ? (JSON.parse(stored) as RecipeDraft) : null
+    if (!stored) return null
+    const draft = JSON.parse(stored) as RecipeDraft
+    // A draft saved by an older version may not match the current shape
+    return Array.isArray(draft.ingredients) && draft.ingredients.every(isGroupData) ? draft : null
   } catch {
     return null
   }

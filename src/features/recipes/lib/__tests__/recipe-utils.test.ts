@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseMarkdown, mergeIngredientGroups } from '@/features/recipes/lib/recipe-utils'
+import { parseMarkdown } from '@/features/recipes/lib/recipe-utils'
 import { recipeToMarkdown } from '@shared/recipe-markdown'
 import type { Recipe } from '@shared/types'
 
@@ -139,37 +139,44 @@ describe('notes in markdown', () => {
   })
 })
 
-describe('mergeIngredientGroups', () => {
+describe('ingredient groups in markdown', () => {
   const grouped = [
     { label: 'Dough', items: ['flour', 'water'] },
     { label: 'Sauce', items: ['tomato'] },
   ]
-  const flat = [{ label: '', items: ['flour', 'water', 'tomato'] }]
+  const base = { title: 'Pizza', instructions: ['mix', 'bake'], yield: '2', totalTime: '1:00' }
 
-  it('keeps the groups when the ingredients did not change', () => {
-    expect(mergeIngredientGroups(grouped, flat)).toBe(grouped)
-  })
-
-  it('uses the new list when an ingredient changed', () => {
-    const edited = [{ label: '', items: ['flour', 'water', 'basil'] }]
-    expect(mergeIngredientGroups(grouped, edited)).toBe(edited)
-  })
-
-  it('uses the new list when there is nothing to keep', () => {
-    expect(mergeIngredientGroups(undefined, flat)).toBe(flat)
-  })
-
-  it('survives a trip through markdown without losing groups', () => {
-    const md = recipeToMarkdown({
-      title: 'Pizza',
-      ingredients: grouped,
-      instructions: ['mix', 'bake'],
-      yield: '2',
-      totalTime: '1:00',
-    })
+  it('survives a round trip through markdown', () => {
+    const md = recipeToMarkdown({ ...base, ingredients: grouped })
+    expect(md).toContain('### Dough')
     const [parsed] = parseMarkdown(md)
-    expect(parsed.title).toBe('Pizza')
-    expect(parsed.yield).toBe('2')
-    expect(mergeIngredientGroups(grouped, parsed.ingredients)).toBe(grouped)
+    expect(parsed.ingredients).toEqual(grouped)
+    expect(parsed.instructions).toEqual(['mix', 'bake'])
+  })
+
+  it('keeps an unlabelled group ahead of labelled ones', () => {
+    const ingredients = [{ label: '', items: ['salt'] }, ...grouped]
+    const [parsed] = parseMarkdown(recipeToMarkdown({ ...base, ingredients }))
+    expect(parsed.ingredients).toEqual(ingredients)
+  })
+
+  it('tolerates a blank line before a group heading', () => {
+    const [parsed] = parseMarkdown('# Pizza\n### A\n- x\n\n### B\n- y\n\nBake it')
+    expect(parsed.ingredients).toEqual([
+      { label: 'A', items: ['x'] },
+      { label: 'B', items: ['y'] },
+    ])
+    expect(parsed.instructions).toEqual(['Bake it'])
+  })
+
+  it('skips empty ingredients instead of ending the list', () => {
+    const md = recipeToMarkdown({
+      ...base,
+      ingredients: [{ label: '', items: ['a', '', '  ', 'b'] }],
+    })
+    expect(parseMarkdown(md)[0].ingredients).toEqual([{ label: '', items: ['a', 'b'] }])
+    const [parsed] = parseMarkdown('# Pizza\n- a\n-\n- b\n\nBake it')
+    expect(parsed.ingredients).toEqual([{ label: '', items: ['a', 'b'] }])
+    expect(parsed.instructions).toEqual(['Bake it'])
   })
 })

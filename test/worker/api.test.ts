@@ -10,6 +10,7 @@ type Recipe = {
   status: 'development' | 'ready'
   totalTime: string | null
   notes: string[]
+  ingredients: Array<{ label: string; items: string[] }>
   updatedAt: string
 }
 
@@ -187,6 +188,43 @@ describe('recipes', () => {
     const [recipe] = (await response.json()) as Array<Recipe & Record<string, unknown>>
     expect(recipe.ingredients).toEqual([])
     expect(recipe.instructions).toEqual([])
+  })
+
+  it('keeps ingredient groups and cleans up empty entries', async () => {
+    const created = await createRecipe({
+      ingredients: [
+        { label: ' Dough ', items: ['flour', ' ', 'water '] },
+        { label: '', items: [] },
+        { label: 'Sauce', items: ['tomato'] },
+      ],
+    })
+    expect(created.ingredients).toEqual([
+      { label: 'Dough', items: ['flour', 'water'] },
+      { label: 'Sauce', items: ['tomato'] },
+    ])
+    const fetched = (await (await call(`/api/recipes/${created.id}`)).json()) as Recipe
+    expect(fetched.ingredients).toEqual(created.ingredients)
+  })
+
+  it('writes ingredient group labels into the markdown export', async () => {
+    const created = await createRecipe({
+      ingredients: [
+        { label: 'Dough', items: ['flour'] },
+        { label: 'Sauce', items: ['tomato'] },
+      ],
+    })
+    const markdown = await (await call(`/api/recipes/${created.id}.md`)).text()
+    expect(markdown).toContain('### Dough\n- flour\n### Sauce\n- tomato')
+  })
+
+  it('rejects malformed ingredient groups', async () => {
+    for (const ingredients of [['flour'], [{ label: 1, items: [] }], [{ label: 'x' }]]) {
+      const response = await asEditor('/api/recipes', {
+        method: 'POST',
+        json: [recipeBody({ ingredients })],
+      })
+      expect(response.status).toBe(400)
+    }
   })
 
   it('rejects invalid payloads', async () => {

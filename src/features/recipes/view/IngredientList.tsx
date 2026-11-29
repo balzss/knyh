@@ -24,15 +24,15 @@ export function IngredientList({
   onScaleOpenChange,
 }: IngredientListProps) {
   const t = useTranslations('RecipeView')
-  const [checkedIngredients, setCheckedIngredients] = useState<Set<number>>(new Set())
+  const [checkedIngredients, setCheckedIngredients] = useState<Set<string>>(new Set())
 
-  const handleIngredientCheckChange = (checked: boolean, index: number) => {
+  const handleIngredientCheckChange = (checked: boolean, key: string) => {
     setCheckedIngredients((prev) => {
       const newChecked = new Set(prev)
       if (checked) {
-        newChecked.add(index)
+        newChecked.add(key)
       } else {
-        newChecked.delete(index)
+        newChecked.delete(key)
       }
       return newChecked
     })
@@ -66,38 +66,40 @@ export function IngredientList({
         factor={factor}
         onApply={onFactorChange}
       />
-      {groups.map((group, groupIndex) => (
-        <div key={groupIndex} className="mb-4">
-          {group.label && <h3 className="font-medium text-lg mb-2">{group.label}</h3>}
-          <ul>
-            {group.items.map((ingredient, itemIndex) => {
-              const globalIndex = groupIndex * 1000 + itemIndex // Simple way to create unique indices
-              return (
-                <li key={globalIndex} className="flex items-center space-x-2 text-md leading-8">
-                  <Checkbox
-                    id={`ingredient-${globalIndex}`}
-                    checked={checkedIngredients.has(globalIndex)}
-                    onCheckedChange={(checked) =>
-                      handleIngredientCheckChange(checked as boolean, globalIndex)
-                    }
-                    className={
-                      checkedIngredients.has(globalIndex)
-                        ? 'data-[state=checked]:bg-muted-foreground data-[state=checked]:text-black border-muted-foreground'
-                        : ''
-                    }
-                  />
-                  <label
-                    htmlFor={`ingredient-${globalIndex}`}
-                    className={`${checkedIngredients.has(globalIndex) ? 'text-muted-foreground line-through' : ''}`}
-                  >
-                    <ScaledText text={ingredient} factor={factor} separator={separator} />
-                  </label>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      ))}
+      {groups.map((group, groupIndex) =>
+        group.items.length === 0 ? null : (
+          <div key={groupIndex} className="mb-4">
+            {group.label && <h3 className="font-medium text-lg mb-2">{group.label}</h3>}
+            <ul>
+              {group.items.map((ingredient, itemIndex) => {
+                const globalIndex = `${groupIndex}:${itemIndex}`
+                return (
+                  <li key={globalIndex} className="flex items-center space-x-2 text-md leading-8">
+                    <Checkbox
+                      id={`ingredient-${globalIndex}`}
+                      checked={checkedIngredients.has(globalIndex)}
+                      onCheckedChange={(checked) =>
+                        handleIngredientCheckChange(checked as boolean, globalIndex)
+                      }
+                      className={
+                        checkedIngredients.has(globalIndex)
+                          ? 'data-[state=checked]:bg-muted-foreground data-[state=checked]:text-black border-muted-foreground'
+                          : ''
+                      }
+                    />
+                    <label
+                      htmlFor={`ingredient-${globalIndex}`}
+                      className={`${checkedIngredients.has(globalIndex) ? 'text-muted-foreground line-through' : ''}`}
+                    >
+                      <ScaledText text={ingredient} factor={factor} separator={separator} />
+                    </label>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        )
+      )}
     </div>
   )
 }

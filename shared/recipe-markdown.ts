@@ -1,3 +1,4 @@
+import { ingredientsToMarkdownLines } from './ingredients'
 import type { Recipe } from './types'
 
 /** Serialize a Recipe entity into markdown understood by parseMarkdown. */
@@ -14,10 +15,7 @@ export function recipeToMarkdown(
 
   const frontmatterBlock = frontmatter.length ? `\n---\n${frontmatter.join('\n')}\n---\n` : ''
 
-  const ingredients = recipe.ingredients
-    .flatMap((group) => group.items)
-    .map((i) => `- ${i}`)
-    .join('\n')
+  const ingredients = ingredientsToMarkdownLines(recipe.ingredients).join('\n')
   const instructions = recipe.instructions.map((s, idx) => `${idx + 1}. ${s}`).join('\n')
   const notes = recipe.notes?.length
     ? `\n\n## Notes\n${recipe.notes.map((n) => `- ${n}`).join('\n')}`
