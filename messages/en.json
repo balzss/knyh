@@ -62,18 +62,18 @@
     "recipeArchived": "Recipe archived",
     "recipeRestored": "Recipe restored",
     "recipeDuplicated": "Recipe duplicated",
-    "markDevelopment": "Mark as in development",
+    "markDevelopment": "Mark as draft",
     "markReady": "Mark as ready",
-    "statusChanged": "Recipe marked as {status, select, ready {ready} other {in development}}",
+    "statusChanged": "Recipe marked as {status, select, ready {ready} other {draft}}",
     "undo": "Undo"
   },
   "HomePage": {
     "searchingAll": "Searching all recipes, ignoring the tag and status filters.",
     "noSearchResults": "No recipes match your search",
     "noSearchResultsDescription": "Try a different word.",
-    "markDevelopment": "Mark as in development",
+    "markDevelopment": "Mark as draft",
     "markReady": "Mark as ready",
-    "statusChanged": "{count, plural, one {# recipe} other {# recipes}} marked as {status, select, ready {ready} other {in development}}",
+    "statusChanged": "{count, plural, one {# recipe} other {# recipes}} marked as {status, select, ready {ready} other {draft}}",
     "archive": "Archive",
     "archivedItems": "{count, plural, one {# item archived} other {# items archived}}",
     "undo": "Undo",
@@ -131,7 +131,7 @@
     "leave": "Leave",
     "stay": "Stay",
     "status": "Status",
-    "status_development": "In development",
+    "status_development": "Draft",
     "status_ready": "Ready"
   },
   "RawView": {
@@ -174,9 +174,9 @@
     "recipeNotFoundDesc": "The recipe you're looking for doesn't exist or may have been deleted.",
     "backToHome": "Back to home",
     "recipeArchived": "Recipe archived",
-    "markDevelopment": "Mark as in development",
+    "markDevelopment": "Mark as draft",
     "markReady": "Mark as ready",
-    "statusChanged": "Recipe marked as {status, select, ready {ready} other {in development}}",
+    "statusChanged": "Recipe marked as {status, select, ready {ready} other {draft}}",
     "adjustAmounts": "Adjust amounts",
     "resetAmounts": "Back to the original amounts"
   },
@@ -212,18 +212,18 @@
     "quickAddPlaceholder": "Jot down an idea",
     "addNote": "Add note",
     "titleLabel": "Idea title",
-    "startDeveloping": "Start developing",
+    "startDeveloping": "Turn into recipe",
     "moveUp": "Move up",
     "moveDown": "Move down",
     "moveToTop": "Move to top",
     "delete": "Delete idea",
     "emptyTitle": "No ideas yet",
     "emptyDescription": "Jot down a dish you want to try. Add notes, tips and links as you find them.",
-    "developFailed": "Could not start developing this idea. Try again.",
+    "developFailed": "Could not turn this idea into a recipe. Try again.",
     "saveFailed": "Could not save the idea. Try again.",
     "undoFailed": "Could not undo. Try again.",
-    "developTitle": "Start developing \"{title}\"?",
-    "developDescription": "This turns the idea into a recipe in development and takes it off this list. Closing the editor before you save changes puts the idea back.",
+    "developTitle": "Turn \"{title}\" into a recipe?",
+    "developDescription": "This creates a draft recipe from the idea and takes it off this list. Closing the editor before you save changes puts the idea back.",
     "undone": "Idea put back on the list"
   },
   "YieldDialog": {
@@ -265,7 +265,7 @@
     "maxCols": "Max cols: {cols}",
     "showRecipes": "Show",
     "statusAll": "All recipes",
-    "status_development": "In development",
+    "status_development": "Draft",
     "status_ready": "Ready"
   },
   "ConfirmDialog": {
@@ -289,6 +289,6 @@
     "minutes": "mins"
   },
   "RecipeStatus": {
-    "development": "In development"
+    "development": "Draft"
   }
 }

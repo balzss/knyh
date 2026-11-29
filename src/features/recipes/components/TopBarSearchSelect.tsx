@@ -17,13 +17,19 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Slider } from '@/components/ui/slider'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Label } from '@/components/ui/label'
 import { TextInput } from '@/components/inputs/TextInput'
 import { IconButton } from '@/components/inputs/IconButton'
 import { useViewPreferences } from '@/hooks/use-view-preferences'
 import { useEditMode } from '@/app/providers/EditModeProvider'
 import { DEFAULT_VIEW_PREFERENCES, GRID_COLS_RANGE } from '@/lib/view-preferences'
-import { RECIPE_STATUSES, type RecipeStatus, type SortOption } from '@shared/types'
+import { type RecipeStatus, type SortOption } from '@shared/types'
+
+const STATUS_FILTER_ORDER: RecipeStatus[] = ['ready', 'development']
+
+const STATUS_ITEM_CLASS =
+  'flex-1 rounded-sm text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm data-[state=on]:hover:bg-background'
 
 function DisplayOptionsMenu() {
   const t = useTranslations('TopBar')
@@ -50,6 +56,32 @@ function DisplayOptionsMenu() {
         </span>
       </PopoverTrigger>
       <PopoverContent className="w-80 mx-2 flex flex-col gap-4">
+        {editor && (
+          <div className="flex flex-col gap-2">
+            <Label id="statusLabel">{t('showRecipes')}</Label>
+            <ToggleGroup
+              type="single"
+              size="sm"
+              aria-labelledby="statusLabel"
+              className="w-full gap-0 rounded-md bg-muted p-1"
+              value={status}
+              onValueChange={(newStatus: RecipeStatus | 'all' | '') => {
+                if (!newStatus) return
+                update({ status: newStatus })
+                setOpen(false)
+              }}
+            >
+              <ToggleGroupItem value="all" className={STATUS_ITEM_CLASS}>
+                {t('statusAll')}
+              </ToggleGroupItem>
+              {STATUS_FILTER_ORDER.map((value) => (
+                <ToggleGroupItem key={value} value={value} className={STATUS_ITEM_CLASS}>
+                  {t(`status_${value}`)}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </div>
+        )}
         <div className="flex items-center justify-between">
           <Label htmlFor="sortSelect">{t('sortBy')}</Label>
           <Select
@@ -71,30 +103,6 @@ function DisplayOptionsMenu() {
             </SelectContent>
           </Select>
         </div>
-        {editor && (
-          <div className="flex items-center justify-between">
-            <Label htmlFor="statusSelect">{t('showRecipes')}</Label>
-            <Select
-              onValueChange={(newStatus: RecipeStatus | 'all') => {
-                update({ status: newStatus })
-                setOpen(false)
-              }}
-              value={status}
-            >
-              <SelectTrigger className="w-[180px]" id="statusSelect">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{t('statusAll')}</SelectItem>
-                {RECIPE_STATUSES.map((value) => (
-                  <SelectItem key={value} value={value}>
-                    {t(`status_${value}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
         <div className="flex items-center justify-between">
           <Label htmlFor="layoutSelect">{t('layout')}</Label>
           <Select
