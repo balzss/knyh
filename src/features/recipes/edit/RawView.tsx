@@ -103,7 +103,10 @@ export function RawView({ initialRecipe, draft, draftGetter, onSaveActionChange 
           clearRecipeDraft()
           navigate('/', { replace: true })
           myToast({
-            message: `${created.length} ${created.length === 1 ? tForm('recipeCreated') : 'recipes created!'}`,
+            message:
+              created.length === 1
+                ? tForm('recipeCreated')
+                : t('recipesCreated', { count: created.length }),
           })
         },
       })
@@ -148,7 +151,7 @@ export function RawView({ initialRecipe, draft, draftGetter, onSaveActionChange 
   }
 
   useSaveAction(onSaveActionChange, {
-    label: isMultipleRecipes ? `Save ${parsed.length} recipes` : t('saveRecipe'),
+    label: isMultipleRecipes ? t('saveRecipes', { count: parsed.length }) : t('saveRecipe'),
     disabled: !isValid || isSaving,
     onSave: handleSave,
   })

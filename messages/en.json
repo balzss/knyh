@@ -43,7 +43,12 @@
     "editModeOff": "Sign in to add or change recipes.",
     "signIn": "Sign in",
     "signOut": "Sign out",
-    "system": "System"
+    "system": "System",
+    "exportFailed": "Export failed. Could not export data, please try again.",
+    "importComplete": "Import complete. Data imported successfully.",
+    "importFailed": "Import failed: {message}",
+    "invalidFile": "Invalid file. Could not parse JSON.",
+    "unknownError": "Unknown error"
   },
   "RecipeCard": {
     "match_ingredient": "Ingredient",
@@ -65,7 +70,9 @@
     "markDevelopment": "Mark as draft",
     "markReady": "Mark as ready",
     "statusChanged": "Recipe marked as {status, select, ready {ready} other {draft}}",
-    "undo": "Undo"
+    "undo": "Undo",
+    "unselect": "Unselect",
+    "recipeLabel": "Recipe: {title}"
   },
   "HomePage": {
     "searchingAll": "Searching all recipes, ignoring the tag and status filters.",
@@ -83,7 +90,8 @@
     "emptyDescription": "Start by adding your first recipe.",
     "emptyCta": "Add recipe",
     "emptyFilteredTitle": "No matching recipes",
-    "emptyFilteredDescription": "Change the status filter in the view options to see more."
+    "emptyFilteredDescription": "Change the status filter in the view options to see more.",
+    "selectAll": "Select all"
   },
   "ArchivePage": {
     "title": "Archive",
@@ -91,7 +99,8 @@
     "delete": "Delete",
     "emptyTitle": "No archived recipes",
     "emptyDescription": "Archived recipes will appear here.",
-    "emptyCta": "Browse recipes"
+    "emptyCta": "Browse recipes",
+    "selectAll": "Select all"
   },
   "EditRecipeView": {
     "editRecipe": "Edit recipe",
@@ -117,6 +126,10 @@
     "saveFailed": "Could not save the recipe.",
     "recipeUpdated": "Recipe updated successfully!",
     "recipeCreated": "Recipe created successfully!",
+    "moveGroupUp": "Move group up",
+    "moveGroupDown": "Move group down",
+    "removeGroup": "Remove group",
+    "groupNameRequired": "Ingredient groups must have a name",
     "recipeTitle": "Recipe title",
     "recipeTitleRequired": "Recipe title is required",
     "ingredients": "Ingredients",
@@ -129,7 +142,7 @@
     "addNote": "Add note",
     "tags": "Tags",
     "addTag": "Add tag",
-    "saveRecipe": "Save recipe",
+    "saveRecipe": "Save",
     "unsavedChanges": "Unsaved Changes",
     "unsavedChangesDescription": "You have unsaved changes. Are you sure you want to leave this page?",
     "leave": "Leave",
@@ -141,7 +154,9 @@
   "RawView": {
     "badFormatting": "Bad formatting",
     "emptyRecipeWarning": "Cannot save empty recipe",
-    "saveRecipe": "Save recipe",
+    "saveRecipe": "Save",
+    "saveRecipes": "Save {count} recipes",
+    "recipesCreated": "{count} recipes created!",
     "exampleRecipeSimple": "# Chocolate Cake\n---\nyield: 8 servings\ntime: 01:30\n---\n\n- flour 300 g\n- sugar 200 g\n- cocoa 50 g\n- eggs 3\n- milk 200 ml\n\n1. Mix dry ingredients.\n2. Add eggs and milk.\n3. Bake at 180C ~45m.\n\n## Notes\n- Tastes better the next day.",
     "helpButton": "Help",
     "helpTitle": "Markdown format",
@@ -287,6 +302,15 @@
     "title": "Sign in to edit",
     "description": "Only the owner can add or change recipes and use the shopping list.",
     "signIn": "Sign in"
+  },
+  "Inputs": {
+    "removeItem": "Remove item",
+    "clearInput": "Clear input field"
+  },
+  "Ui": {
+    "close": "Close",
+    "sidebar": "Sidebar",
+    "toggleSidebar": "Toggle sidebar"
   },
   "Time": {
     "hours": "hrs",

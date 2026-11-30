@@ -1,3 +1,4 @@
+import { useTranslations } from 'use-intl'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import type { DatabaseSchema, UserConfig } from '@shared/types'
@@ -8,6 +9,7 @@ type UseImportExportOptions = {
 }
 
 export function useImportExport(options: UseImportExportOptions = {}) {
+  const t = useTranslations('SettingsPage')
   const queryClient = useQueryClient()
 
   const handleExport = async () => {
@@ -28,7 +30,7 @@ export function useImportExport(options: UseImportExportOptions = {}) {
     } catch (error) {
       console.error('Failed to export data:', error)
       myToast({
-        message: 'Export failed - Could not export data. Please try again.',
+        message: t('exportFailed'),
       })
     }
   }
@@ -36,7 +38,7 @@ export function useImportExport(options: UseImportExportOptions = {}) {
   const importMutation = useMutation({
     mutationFn: (data: DatabaseSchema) => api('/api/import', { method: 'POST', json: data }),
     onSuccess: (_resp, variables) => {
-      myToast({ message: 'Import complete - Data imported successfully.' })
+      myToast({ message: t('importComplete') })
       // Optimistically apply imported config before refetch.
       if (variables?.userConfig && options.onConfigImported) {
         options.onConfigImported(variables.userConfig)
@@ -48,8 +50,8 @@ export function useImportExport(options: UseImportExportOptions = {}) {
       queryClient.invalidateQueries({ queryKey: ['ideas'] })
     },
     onError: (error: unknown) => {
-      const msg = error instanceof Error ? error.message : 'Unknown error'
-      myToast({ message: `Import failed - ${msg}` })
+      const msg = error instanceof Error ? error.message : t('unknownError')
+      myToast({ message: t('importFailed', { message: msg }) })
     },
   })
 
@@ -66,7 +68,7 @@ export function useImportExport(options: UseImportExportOptions = {}) {
           }
         } catch (error) {
           console.error('Failed to parse JSON:', error)
-          myToast({ message: 'Invalid file - Could not parse JSON.' })
+          myToast({ message: t('invalidFile') })
         }
       }
       reader.readAsText(file)

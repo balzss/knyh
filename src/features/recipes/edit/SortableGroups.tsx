@@ -112,19 +112,19 @@ export function SortableGroups({ data, onDataChange, defaultLabel }: SortableGro
                     onLabelChange={(newValue) => handleGroupLabelChange(index, newValue)}
                     actions={[
                       {
-                        tooltip: 'Move group up',
+                        tooltip: t('moveGroupUp'),
                         icon: <ArrowUp />,
                         disabled: index === 0,
                         onClick: () => handleMoveGroup(index, index - 1),
                       },
                       {
-                        tooltip: 'Move group down',
+                        tooltip: t('moveGroupDown'),
                         icon: <ArrowDown />,
                         disabled: index === groupData.length - 1,
                         onClick: () => handleMoveGroup(index, index + 1),
                       },
                       {
-                        tooltip: 'Remove group',
+                        tooltip: t('removeGroup'),
                         icon: <Trash2 />,
                         disabled: groupData.length <= 1,
                         onClick: () => handleRemoveGroup(index),

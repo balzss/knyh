@@ -164,7 +164,7 @@ export default function HomePage() {
               selectActions={[
                 {
                   icon: <ListChecks />,
-                  tooltip: 'Select all',
+                  tooltip: t('selectAll'),
                   onClick: () => selectAll(filteredRecipes.map((r) => r.id)),
                   disabled: selection.length === filteredRecipes.length,
                 },

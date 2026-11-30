@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { Input } from '@/components/ui/input'
 import { X } from 'lucide-react'
+import { useTranslations } from 'use-intl'
 import { IconButton } from './IconButton'
 
 interface ActionButtonConfig {
@@ -28,6 +29,7 @@ export function TextInput({
   actionButtons = [],
   ...rest
 }: TextInputProps) {
+  const t = useTranslations('Inputs')
   const inputRef = useRef<HTMLInputElement>(null)
 
   const handleClear = () => {
@@ -88,7 +90,7 @@ export function TextInput({
         {value && clearable && (
           <IconButton
             icon={<X />}
-            tooltip="Clear input field"
+            tooltip={t('clearInput')}
             iconSize="small"
             className="animate-in fade-in-0 duration-150 motion-reduce:animate-none"
             onClick={handleClear}

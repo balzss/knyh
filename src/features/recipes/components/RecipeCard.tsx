@@ -93,7 +93,7 @@ export function RecipeCard({
         {onSelect && (
           <IconButton
             icon={isSelected ? <CircleCheckBig /> : <Circle />}
-            tooltip={isSelected ? 'Unselect text placeholder' : 'Select text placeholder'}
+            tooltip={isSelected ? t('unselect') : t('select')}
             className={cn('h-8 w-8', isSelected && 'text-primary hover:text-primary')}
             onClick={(e) => {
               e.stopPropagation()
@@ -122,7 +122,7 @@ export function RecipeCard({
       onClick={selectionMode ? () => onSelect?.(!isSelected) : undefined}
       {...longPressBind}
       role="article"
-      aria-label={`Recipe: ${title}`}
+      aria-label={t('recipeLabel', { title })}
     >
       {inDevelopment && (
         // CSS dashed borders can't set the gap, so the border is drawn as an SVG stroke

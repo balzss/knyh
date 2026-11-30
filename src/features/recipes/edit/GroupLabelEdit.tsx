@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useTranslations } from 'use-intl'
 import { PencilLine, Check } from 'lucide-react'
 import { IconButton } from '@/components/inputs/IconButton'
 import { myToast } from '@/components/feedback/toast'
@@ -26,6 +27,7 @@ export function GroupLabelEdit({
   allowEmpty = false,
   actions = [],
 }: GroupLabelEditProps) {
+  const t = useTranslations('FormView')
   const [isInErrorState, setIsInErrorState] = useState<boolean>(false)
   const [focused, setFocused] = useState<boolean>(false)
   const [hovered, setHovered] = useState<boolean>(false)
@@ -49,7 +51,7 @@ export function GroupLabelEdit({
     if (text === '' && !allowEmpty) {
       setIsInErrorState(true)
       labelRef.current?.focus()
-      myToast({ message: 'Ingredient groups must have a name' })
+      myToast({ message: t('groupNameRequired') })
       return false
     }
     setFocused(false)

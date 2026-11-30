@@ -43,7 +43,12 @@
     "editModeOff": "Jelentkezz be a receptek hozzáadásához vagy módosításához.",
     "signIn": "Belépés",
     "signOut": "Kilépés",
-    "system": "Rendszer"
+    "system": "Rendszer",
+    "exportFailed": "Az exportálás sikertelen. Nem sikerült exportálni az adatokat, próbáld újra.",
+    "importComplete": "Az importálás kész. Az adatok sikeresen importálva.",
+    "importFailed": "Az importálás sikertelen: {message}",
+    "invalidFile": "Érvénytelen fájl. A JSON nem olvasható.",
+    "unknownError": "Ismeretlen hiba"
   },
   "RecipeCard": {
     "match_ingredient": "Hozzávaló",
@@ -65,7 +70,9 @@
     "markDevelopment": "Megjelölés vázlatként",
     "markReady": "Megjelölés késznek",
     "statusChanged": "Recept megjelölve: {status, select, ready {kész} other {vázlat}}",
-    "undo": "Visszavonás"
+    "undo": "Visszavonás",
+    "unselect": "Kijelölés megszüntetése",
+    "recipeLabel": "Recept: {title}"
   },
   "HomePage": {
     "searchingAll": "Keresés az összes receptben, a címke- és állapotszűrőt figyelmen kívül hagyva.",
@@ -83,7 +90,8 @@
     "emptyDescription": "Kezdd az első recept hozzáadásával.",
     "emptyCta": "Új recept",
     "emptyFilteredTitle": "Nincs egyező recept",
-    "emptyFilteredDescription": "A nézetbeállításokban módosíthatod az állapotszűrőt."
+    "emptyFilteredDescription": "A nézetbeállításokban módosíthatod az állapotszűrőt.",
+    "selectAll": "Összes kijelölése"
   },
   "ArchivePage": {
     "title": "Archívum",
@@ -91,7 +99,8 @@
     "delete": "Törlés",
     "emptyTitle": "Nincsenek archivált receptek",
     "emptyDescription": "Az archivált receptek itt fognak megjelenni.",
-    "emptyCta": "Receptek megtekintése"
+    "emptyCta": "Receptek megtekintése",
+    "selectAll": "Összes kijelölése"
   },
   "EditRecipeView": {
     "editRecipe": "Recept szerkesztése",
@@ -117,6 +126,10 @@
     "saveFailed": "A recept mentése nem sikerült.",
     "recipeUpdated": "Recept sikeresen frissítve!",
     "recipeCreated": "Recept sikeresen létrehozva!",
+    "moveGroupUp": "Csoport feljebb",
+    "moveGroupDown": "Csoport lejjebb",
+    "removeGroup": "Csoport eltávolítása",
+    "groupNameRequired": "A hozzávaló-csoportnak névvel kell rendelkeznie",
     "recipeTitle": "Recept neve",
     "recipeTitleRequired": "A recept neve kötelező",
     "ingredients": "Hozzávalók",
@@ -129,7 +142,7 @@
     "addNote": "Új jegyzet",
     "tags": "Címkék",
     "addTag": "Címke hozzáadása",
-    "saveRecipe": "Recept mentése",
+    "saveRecipe": "Mentés",
     "unsavedChanges": "Nem mentett változások",
     "unsavedChangesDescription": "Vannak nem mentett változásaid. Biztosan el akarod hagyni ezt az oldalt?",
     "leave": "Elhagy",
@@ -141,7 +154,9 @@
   "RawView": {
     "badFormatting": "Rossz formázás",
     "emptyRecipeWarning": "Nem lehet üres receptet menteni",
-    "saveRecipe": "Recept mentése",
+    "saveRecipe": "Mentés",
+    "saveRecipes": "{count} recept mentése",
+    "recipesCreated": "{count} recept létrehozva!",
     "exampleRecipeSimple": "# Csokis Torta\n---\nyield: 8 adag\ntime: 01:30\n---\n\n- liszt 300 g\n- cukor 200 g\n- kakaó 50 g\n- tojás 3\n- tej 200 ml\n\n1. Száraz hozzávalók elkeverése.\n2. Tojás és tej hozzáadása.\n3. Sütés 180C ~45p.\n\n## Notes\n- Másnap még finomabb.",
     "helpButton": "Súgó",
     "helpTitle": "Markdown formátum",
@@ -287,6 +302,15 @@
     "title": "Belépés a szerkesztéshez",
     "description": "Csak a tulajdonos adhat hozzá vagy módosíthat recepteket, és használhatja a bevásárlólistát.",
     "signIn": "Belépés"
+  },
+  "Inputs": {
+    "removeItem": "Elem eltávolítása",
+    "clearInput": "Mező törlése"
+  },
+  "Ui": {
+    "close": "Bezárás",
+    "sidebar": "Oldalsáv",
+    "toggleSidebar": "Oldalsáv váltása"
   },
   "Time": {
     "hours": "óra",

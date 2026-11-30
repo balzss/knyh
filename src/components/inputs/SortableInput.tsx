@@ -6,6 +6,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Checkbox } from '@/components/ui/checkbox'
+import { useTranslations } from 'use-intl'
 import { IconButton } from './IconButton'
 
 const CHECK_DELAY_MS = 80
@@ -34,6 +35,7 @@ export function SortableInput({
   ...rest
 }: SortableInputProps) {
   const [checking, setChecking] = useState<boolean>(false)
+  const t = useTranslations('Inputs')
   const rowRef = useRef<HTMLDivElement>(null)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -117,7 +119,7 @@ export function SortableInput({
             iconSize="small"
             variant="ghost"
             icon={<X />}
-            tooltip="Remove item"
+            tooltip={t('removeItem')}
             onClick={onRemoveSelf}
             onBlur={handleBlur}
             type="button"

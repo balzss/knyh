@@ -73,7 +73,7 @@ export default function ArchivePage() {
           selectActions={[
             {
               icon: <ListChecks />,
-              tooltip: 'Select all',
+              tooltip: t('selectAll'),
               onClick: () => selectAll(recipes.map((r) => r.id)),
               disabled: selection.length === recipes.length,
             },
