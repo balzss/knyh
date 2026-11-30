@@ -5,7 +5,7 @@ import type { RecipeStatus } from '@shared/types'
 
 type RecipeStatusBadgeProps = {
   status: RecipeStatus
-  /** `label` is quiet italic text for lists, `meta` matches the yield and time rows on the recipe page. */
+  /** `label` is quiet text for lists, `meta` matches the yield and time rows on the recipe page. */
   variant?: 'meta' | 'label'
   className?: string
 }
@@ -17,7 +17,7 @@ export function RecipeStatusBadge({ status, variant = 'meta', className }: Recip
 
   if (variant === 'label') {
     return (
-      <span className={cn('inline-flex items-center gap-1 italic whitespace-nowrap', className)}>
+      <span className={cn('inline-flex items-center gap-1 whitespace-nowrap', className)}>
         <Hammer size="1rem" aria-hidden />
         {t('development')}
       </span>
