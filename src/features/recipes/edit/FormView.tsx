@@ -165,7 +165,7 @@ export function FormView({
   })
 
   return (
-    <PageLayout>
+    <PageLayout className="pb-8">
       <form onSubmit={submit} className="flex flex-col gap-6">
         <div className="grid w-full items-center gap-2">
           <Label htmlFor="recipe-title">{t('recipeTitle')}</Label>

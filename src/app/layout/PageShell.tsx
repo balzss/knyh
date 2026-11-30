@@ -17,7 +17,7 @@ export function PageShell({
   topBarContent,
   hideSidebarToggleMobile,
   sidebarPath,
-  mainClassName = 'w-full mt-16 mx-auto',
+  mainClassName = 'w-full min-w-0 mt-16 mx-auto',
   children,
 }: PageShellProps) {
   return (

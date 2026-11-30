@@ -212,7 +212,7 @@ export function SortableList({
   }
 
   return (
-    <div className={`grid w-full items-center ${className}`}>
+    <div className={`grid w-full grid-cols-1 items-center ${className}`}>
       {label && <Label className="mb-2">{label}</Label>}
       <DndContext
         sensors={sensors}
@@ -220,7 +220,7 @@ export function SortableList({
         modifiers={[restrictToParentElement]}
         id={dndId}
       >
-        <ul className="grid">
+        <ul className="grid grid-cols-1">
           <SortableContext
             items={internalItems.map((i) => i.id)}
             strategy={verticalListSortingStrategy}

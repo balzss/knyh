@@ -53,7 +53,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent className="w-11/12 sm:max-w-lg rounded-lg">
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-left">{title}</AlertDialogTitle>
+          <AlertDialogTitle className="break-words text-left">{title}</AlertDialogTitle>
           <AlertDialogDescription className="text-left">{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

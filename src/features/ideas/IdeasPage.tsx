@@ -110,7 +110,7 @@ export default function IdeasPage() {
             />
           ) : (
             <MotionConfig reducedMotion="user">
-              <div className="grid gap-3">
+              <div className="grid grid-cols-1 gap-3">
                 {/* No entrance animation for the ideas already there when the page opens */}
                 <AnimatePresence initial={false}>
                   {ideas.map((idea, index) => (

@@ -178,7 +178,7 @@ export function RawView({ initialRecipe, draft, draftGetter, onSaveActionChange 
   }
 
   return (
-    <PageLayout>
+    <PageLayout className="pb-8">
       <div className="flex gap-2 mb-2">
         {renderCheckButton()}
         <HelpDialog

@@ -61,7 +61,7 @@ export default function ArchivePage() {
     <PageShell
       hideSidebarToggleMobile={topBarMode === 'select'}
       sidebarPath="/archive"
-      mainClassName="w-full mt-14"
+      mainClassName="w-full min-w-0 mt-14"
       topBarContent={
         <TopBarSearchSelect
           mode={topBarMode}

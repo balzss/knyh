@@ -151,7 +151,7 @@ export default function HomePage() {
     <PageShell
       hideSidebarToggleMobile={topBarMode === 'select'}
       sidebarPath="/"
-      mainClassName="w-full mt-14"
+      mainClassName="w-full min-w-0 mt-14"
       topBarContent={
         <div className="flex items-center gap-2">
           <div className="min-w-0 flex-1">
