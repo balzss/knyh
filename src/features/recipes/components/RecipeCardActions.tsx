@@ -1,4 +1,3 @@
-import { useCallback } from 'react'
 import { useTranslations } from 'use-intl'
 import {
   Archive,
@@ -45,12 +44,10 @@ export function RecipeCardActions({ recipeData, archivedMode, onSelect }: Recipe
   const { id, title, status } = recipeData
   const inDevelopment = status === 'development'
 
-  const showError = useCallback(
-    (error: unknown) => myToast({ message: `${t('actionFailed')} ${getErrorMessage(error)}` }),
-    [t]
-  )
+  const showError = (error: unknown) =>
+    myToast({ message: `${t('actionFailed')} ${getErrorMessage(error)}` })
 
-  const handleDuplicateRecipe = useCallback(async () => {
+  const handleDuplicateRecipe = () => {
     const { id: _id, ...recipeDataWithoutId } = recipeData
     const duplicatedRecipe = {
       ...recipeDataWithoutId,
@@ -66,36 +63,33 @@ export function RecipeCardActions({ recipeData, archivedMode, onSelect }: Recipe
       },
       onError: showError,
     })
-  }, [createRecipe, recipeData, t, showError])
+  }
 
   // Archiving and status changes send only the changed field. Sending the whole recipe would write back
   // the list's cached copy over newer edits, and would count a status change as an edit to the recipe.
-  const handleArchiveRecipe = useCallback(
-    (archived: boolean = true) => {
-      updateRecipes.mutate(
-        { ids: [id], data: { archived } },
-        {
-          onSuccess: () => {
-            myToast({
-              message: archived ? t('recipeArchived') : t('recipeRestored'),
-              action: {
-                label: t('undo'),
-                onClick: () =>
-                  updateRecipes.mutate(
-                    { ids: [id], data: { archived: !archived } },
-                    { onError: showError }
-                  ),
-              },
-            })
-          },
-          onError: showError,
-        }
-      )
-    },
-    [updateRecipes, id, t, showError]
-  )
+  const handleArchiveRecipe = (archived: boolean = true) => {
+    updateRecipes.mutate(
+      { ids: [id], data: { archived } },
+      {
+        onSuccess: () => {
+          myToast({
+            message: archived ? t('recipeArchived') : t('recipeRestored'),
+            action: {
+              label: t('undo'),
+              onClick: () =>
+                updateRecipes.mutate(
+                  { ids: [id], data: { archived: !archived } },
+                  { onError: showError }
+                ),
+            },
+          })
+        },
+        onError: showError,
+      }
+    )
+  }
 
-  const handleToggleStatus = useCallback(() => {
+  const handleToggleStatus = () => {
     const previous = status
     const next = previous === 'development' ? 'ready' : 'development'
     updateRecipes.mutate(
@@ -117,7 +111,8 @@ export function RecipeCardActions({ recipeData, archivedMode, onSelect }: Recipe
         onError: showError,
       }
     )
-  }, [updateRecipes, id, status, t, showError])
+  }
+
   const recipeUrl = `${window.location.origin}${getRecipeViewUrl(id)}`
 
   if (archivedMode) {

@@ -43,6 +43,9 @@ export const RecipeCard = memo(function RecipeCard({
   const formatTotalTime = useFormatTotalTime()
   const { title, totalTime, id, status } = recipeData
   const inDevelopment = status === 'development'
+  // Drafts are dimmed, apart from the search match and the controls
+  const draftDim = inDevelopment && 'opacity-75'
+  const totalTimeLabel = formatTotalTime(totalTime)
   const { bind: longPressBind, wasLongPress } = useLongPress(
     () => {
       onSelect?.(id, !isSelected)
@@ -55,7 +58,7 @@ export const RecipeCard = memo(function RecipeCard({
     <>
       <CardTitle className={cn('leading-snug', onSelect && 'pr-8')}>
         <h3>
-          <span className={cn(inDevelopment && 'opacity-75')}>
+          <span className={cn(draftDim)}>
             <Highlight text={title} term={highlight} />
           </span>
         </h3>
@@ -63,13 +66,13 @@ export const RecipeCard = memo(function RecipeCard({
       <CardDescription
         className={cn(
           'flex flex-wrap items-center gap-x-3 gap-y-1 select-none sm:select-text',
-          inDevelopment && 'opacity-75'
+          draftDim
         )}
       >
         <RecipeStatusBadge status={status} variant="label" />
-        {formatTotalTime(totalTime) && (
+        {totalTimeLabel && (
           <div className="flex gap-1 items-center whitespace-nowrap">
-            <Timer size="1rem" /> {formatTotalTime(totalTime)}
+            <Timer size="1rem" /> {totalTimeLabel}
           </div>
         )}
       </CardDescription>
@@ -86,7 +89,12 @@ export const RecipeCard = memo(function RecipeCard({
     <Card
       // The card itself isn't a tab stop: keyboard focus on its link rings the whole card.
       // `group/card` lets the select button and the actions show on hover and keyboard focus.
-      className={`group/card transition-colors duration-150 has-[[data-recipe-link]:focus-visible]:ring-2 has-[[data-recipe-link]:focus-visible]:ring-primary has-[[data-recipe-link]:focus-visible]:ring-offset-2 has-[[data-recipe-link]:focus-visible]:ring-offset-background relative flex flex-col gap-3 p-3 sm:p-4 ${inDevelopment ? 'border-transparent' : isSelected ? 'border-primary' : ''} ${selectionMode ? 'cursor-pointer select-none' : ''}`}
+      className={cn(
+        'group/card relative flex flex-col gap-3 p-3 sm:p-4 transition-colors duration-150',
+        'has-[[data-recipe-link]:focus-visible]:ring-2 has-[[data-recipe-link]:focus-visible]:ring-primary has-[[data-recipe-link]:focus-visible]:ring-offset-2 has-[[data-recipe-link]:focus-visible]:ring-offset-background',
+        inDevelopment ? 'border-transparent' : isSelected && 'border-primary',
+        selectionMode && 'cursor-pointer select-none'
+      )}
       onClick={selectionMode ? () => onSelect?.(id, !isSelected) : undefined}
       {...longPressBind}
       role="article"
@@ -101,9 +109,13 @@ export const RecipeCard = memo(function RecipeCard({
           <rect
             x="0.5"
             y="0.5"
+            // CSS `rx` follows the card's rounded-lg radius. The attribute is the fallback where it isn't supported.
             rx="8"
             strokeDasharray="6 5"
-            className={`fill-none ${isSelected ? 'stroke-primary' : 'stroke-border'}`}
+            className={cn(
+              'fill-none [rx:var(--radius)]',
+              isSelected ? 'stroke-primary' : 'stroke-border'
+            )}
             style={{ width: 'calc(100% - 1px)', height: 'calc(100% - 1px)' }}
           />
         </svg>
@@ -158,7 +170,7 @@ export const RecipeCard = memo(function RecipeCard({
             as an action button (28 px, so 3 px above and below the 22 px tag), which keeps their
             centres on one line even when the tags wrap. */}
         {tags.length > 0 && (
-          <div className={cn('flex flex-wrap gap-x-2 gap-y-0.5', inDevelopment && 'opacity-75')}>
+          <div className={cn('flex flex-wrap gap-x-2 gap-y-0.5', draftDim)}>
             {tags.map((tag) => (
               <Badge
                 key={tag.id}
