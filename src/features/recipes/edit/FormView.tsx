@@ -237,6 +237,7 @@ export function FormView({
               tags={field.value}
               onTagChange={field.onChange}
               allowCreate
+              fullWidthButton
             />
           )}
         />

@@ -17,6 +17,8 @@ type TagEditorProps = {
   className?: string
   /** Allow creating new tags (only on new recipe form). */
   allowCreate?: boolean
+  /** Show the add button as a full-width ghost row, matching the other form sections. */
+  fullWidthButton?: boolean
 }
 
 export function TagEditor({
@@ -26,6 +28,7 @@ export function TagEditor({
   buttonLabel,
   className,
   allowCreate = false,
+  fullWidthButton = false,
 }: TagEditorProps) {
   const t = useTranslations('TagActions')
 
@@ -66,6 +69,7 @@ export function TagEditor({
           onPick={(tag) => onTagChange(sortTags([...tagsRef.current, tag]))}
           buttonLabel={buttonLabel}
           allowCreate={allowCreate}
+          fullWidth={fullWidthButton}
         />
       </div>
     </div>

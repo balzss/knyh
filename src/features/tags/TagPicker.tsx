@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslations } from 'use-intl'
 import { TagIcon, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -25,12 +25,20 @@ type TagPickerProps = {
   onPick: (tag: Tag) => void
   buttonLabel: string
   allowCreate: boolean
+  /** Render as a full-width ghost row like the add buttons in the recipe form. */
+  fullWidth?: boolean
 }
 
 const matchesSearch = (value: string, search: string) =>
   foldTagName(value).includes(foldTagName(search)) ? 1 : 0
 
-export function TagPicker({ selectedIds, onPick, buttonLabel, allowCreate }: TagPickerProps) {
+export function TagPicker({
+  selectedIds,
+  onPick,
+  buttonLabel,
+  allowCreate,
+  fullWidth = false,
+}: TagPickerProps) {
   const t = useTranslations('TagActions')
   const [open, setOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
@@ -48,24 +56,30 @@ export function TagPicker({ selectedIds, onPick, buttonLabel, allowCreate }: Tag
   )
 
   const newName = normalizeTagName(searchTerm)
-  const canCreate =
-    allowCreate &&
-    newName.length > 0 &&
-    !existingNames.has(foldTagName(newName)) &&
-    !createTag.isPending
+  const canCreate = allowCreate && newName.length > 0 && !existingNames.has(foldTagName(newName))
 
   const close = () => {
     setOpen(false)
     setSearchTerm('')
   }
 
+  // Adding the tag moves the trigger, and the popover follows it while it animates out.
+  // So the pick is applied only once the popover has finished closing.
+  const pendingPick = useRef<Tag | null>(null)
+
   const pick = (tag: Tag) => {
+    pendingPick.current = tag
     close()
-    onPick(tag)
+  }
+
+  const handleClosed = () => {
+    const tag = pendingPick.current
+    pendingPick.current = null
+    if (tag) onPick(tag)
   }
 
   const handleCreate = async () => {
-    if (!canCreate) return
+    if (!canCreate || createTag.isPending) return
     try {
       pick(await createTag.mutateAsync({ displayName: newName }))
     } catch (e: unknown) {
@@ -83,12 +97,25 @@ export function TagPicker({ selectedIds, onPick, buttonLabel, allowCreate }: Tag
       }}
     >
       <PopoverTrigger asChild>
-        <Button type="button" variant="outline" role="combobox" aria-expanded={open}>
-          <TagIcon />
-          {buttonLabel}
-        </Button>
+        {fullWidth ? (
+          <Button
+            type="button"
+            variant="ghost"
+            role="combobox"
+            aria-expanded={open}
+            className="w-full font-normal text-muted-foreground justify-start hover:bg-transparent"
+          >
+            <Plus size={16} style={{ marginRight: '1px' }} />
+            {buttonLabel}
+          </Button>
+        ) : (
+          <Button type="button" variant="outline" role="combobox" aria-expanded={open}>
+            <TagIcon />
+            {buttonLabel}
+          </Button>
+        )}
       </PopoverTrigger>
-      <PopoverContent className="p-0" align="start">
+      <PopoverContent className="p-0" align="start" onCloseAutoFocus={handleClosed}>
         <Command filter={matchesSearch}>
           <CommandInput
             placeholder={allowCreate ? t('findOrCreateTag') : t('findTag')}
@@ -118,6 +145,7 @@ export function TagPicker({ selectedIds, onPick, buttonLabel, allowCreate }: Tag
               <CommandGroup forceMount>
                 <CommandItem
                   forceMount
+                  disabled={createTag.isPending}
                   onSelect={handleCreate}
                   value={`__create__${newName}`}
                   className="cursor-pointer"
