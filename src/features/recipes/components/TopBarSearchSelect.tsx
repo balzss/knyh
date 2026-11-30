@@ -29,7 +29,7 @@ import { type RecipeStatus, type SortOption } from '@shared/types'
 const STATUS_FILTER_ORDER: RecipeStatus[] = ['ready', 'development']
 
 const STATUS_ITEM_CLASS =
-  'flex-1 rounded-sm text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm data-[state=on]:hover:bg-background'
+  'flex-1 rounded-none text-muted-foreground first:rounded-l-md last:rounded-r-md [&:not(:first-child)]:border-l hover:bg-transparent hover:text-foreground data-[state=on]:bg-accent/50 data-[state=on]:text-foreground data-[state=on]:hover:bg-accent/50'
 
 function DisplayOptionsMenu() {
   const t = useTranslations('TopBar')
@@ -63,7 +63,7 @@ function DisplayOptionsMenu() {
               type="single"
               size="sm"
               aria-labelledby="statusLabel"
-              className="w-full gap-0 rounded-md bg-muted p-1"
+              className="w-full gap-0 rounded-md border"
               value={status}
               onValueChange={(newStatus: RecipeStatus | 'all' | '') => {
                 if (!newStatus) return
