@@ -2,7 +2,7 @@ import { Fragment, useRef } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { nanoid } from 'nanoid'
 import { useTranslations } from 'use-intl'
-import { ArrowUp, ArrowDown, ListX, ListPlus } from 'lucide-react'
+import { ArrowUp, ArrowDown, Trash2, ListPlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SortableList } from '@/components/inputs/SortableList'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
@@ -125,7 +125,7 @@ export function SortableGroups({ data, onDataChange, defaultLabel }: SortableGro
                       },
                       {
                         tooltip: 'Remove group',
-                        icon: <ListX />,
+                        icon: <Trash2 />,
                         disabled: groupData.length <= 1,
                         onClick: () => handleRemoveGroup(index),
                       },
