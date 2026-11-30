@@ -23,11 +23,8 @@ export default function ArchivePage() {
   const t = useTranslations('ArchivePage')
   usePageTitle(t('title'))
   const { editor } = useEditMode()
-  const { layout: selectedLayout, status: statusFilter } = useViewPreferences()
-  const { recipes, loading: recipesLoading } = useRecipes({
-    archived: true,
-    status: statusFilter === 'all' ? undefined : statusFilter,
-  })
+  const { layout: selectedLayout } = useViewPreferences()
+  const { recipes, loading: recipesLoading } = useRecipes({ archived: true })
   const { updateRecipes, deleteRecipes } = useRecipeMutations()
   const { confirmDelete } = useConfirmDialog()
 
@@ -70,6 +67,7 @@ export default function ArchivePage() {
           mode={topBarMode}
           searchQuery={searchQuery}
           onSearchQueryChange={(newValue) => setSearchQuery(newValue)}
+          sections={[]}
           onClearSelection={() => clear()}
           selectionLength={selection.length}
           selectActions={[

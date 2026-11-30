@@ -31,11 +31,17 @@ const STATUS_FILTER_ORDER: RecipeStatus[] = ['ready', 'development']
 const STATUS_ITEM_CLASS =
   'flex-1 rounded-none text-muted-foreground first:rounded-l-md last:rounded-r-md [&:not(:first-child)]:border-l hover:bg-transparent hover:text-foreground data-[state=on]:bg-accent/50 data-[state=on]:text-foreground data-[state=on]:hover:bg-accent/50'
 
-function DisplayOptionsMenu() {
+type DisplayOptionSection = 'status' | 'sort'
+
+const ALL_DISPLAY_OPTION_SECTIONS: DisplayOptionSection[] = ['status', 'sort']
+
+function DisplayOptionsMenu({ sections = ALL_DISPLAY_OPTION_SECTIONS }: DisplayOptionsMenuProps) {
   const t = useTranslations('TopBar')
   const { sort, layout, gridCols, status, update } = useViewPreferences()
   const { editor } = useEditMode()
-  const statusFilterActive = editor && status !== DEFAULT_VIEW_PREFERENCES.status
+  const showStatus = editor && sections.includes('status')
+  const showSort = sections.includes('sort')
+  const statusFilterActive = showStatus && status !== DEFAULT_VIEW_PREFERENCES.status
   const [open, setOpen] = useState<boolean>(false)
 
   return (
@@ -56,7 +62,7 @@ function DisplayOptionsMenu() {
         </span>
       </PopoverTrigger>
       <PopoverContent className="w-80 mx-2 flex flex-col gap-4">
-        {editor && (
+        {showStatus && (
           <div className="flex flex-col gap-2">
             <Label id="statusLabel">{t('showRecipes')}</Label>
             <ToggleGroup
@@ -82,27 +88,29 @@ function DisplayOptionsMenu() {
             </ToggleGroup>
           </div>
         )}
-        <div className="flex items-center justify-between">
-          <Label htmlFor="sortSelect">{t('sortBy')}</Label>
-          <Select
-            onValueChange={(newSort: SortOption) => {
-              update({ sort: newSort })
-              setOpen(false)
-            }}
-            value={sort}
-          >
-            <SelectTrigger className="w-[180px]" id="sortSelect">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="random">{t('random')}</SelectItem>
-              <SelectItem value="title-asc">{t('titleAsc')}</SelectItem>
-              <SelectItem value="title-desc">{t('titleDesc')}</SelectItem>
-              <SelectItem value="updated-asc">{t('updatedAsc')}</SelectItem>
-              <SelectItem value="updated-desc">{t('updatedDesc')}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+        {showSort && (
+          <div className="flex items-center justify-between">
+            <Label htmlFor="sortSelect">{t('sortBy')}</Label>
+            <Select
+              onValueChange={(newSort: SortOption) => {
+                update({ sort: newSort })
+                setOpen(false)
+              }}
+              value={sort}
+            >
+              <SelectTrigger className="w-[180px]" id="sortSelect">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="random">{t('random')}</SelectItem>
+                <SelectItem value="title-asc">{t('titleAsc')}</SelectItem>
+                <SelectItem value="title-desc">{t('titleDesc')}</SelectItem>
+                <SelectItem value="updated-asc">{t('updatedAsc')}</SelectItem>
+                <SelectItem value="updated-desc">{t('updatedDesc')}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        )}
         <div className="flex items-center justify-between">
           <Label htmlFor="layoutSelect">{t('layout')}</Label>
           <Select
@@ -146,12 +154,16 @@ function DisplayOptionsMenu() {
   )
 }
 
+type DisplayOptionsMenuProps = {
+  sections?: DisplayOptionSection[]
+}
+
 type TopBarSearchProps = {
   searchQuery: string
   onSearchQueryChange: (newValue: string) => void
-}
+} & DisplayOptionsMenuProps
 
-function TopBarSearch({ searchQuery, onSearchQueryChange }: TopBarSearchProps) {
+function TopBarSearch({ searchQuery, onSearchQueryChange, sections }: TopBarSearchProps) {
   const t = useTranslations('TopBar')
   return (
     <motion.div
@@ -171,7 +183,7 @@ function TopBarSearch({ searchQuery, onSearchQueryChange }: TopBarSearchProps) {
           type="search"
         />
       </div>
-      <DisplayOptionsMenu />
+      <DisplayOptionsMenu sections={sections} />
     </motion.div>
   )
 }
@@ -267,6 +279,7 @@ export function TopBarSearchSelect({
   mode = 'search',
   searchQuery,
   onSearchQueryChange,
+  sections,
   onClearSelection,
   selectionLength,
   selectActions,
@@ -282,7 +295,11 @@ export function TopBarSearchSelect({
           moreActions={moreActions}
         />
       ) : (
-        <TopBarSearch searchQuery={searchQuery} onSearchQueryChange={onSearchQueryChange} />
+        <TopBarSearch
+          searchQuery={searchQuery}
+          onSearchQueryChange={onSearchQueryChange}
+          sections={sections}
+        />
       )}
     </AnimatePresence>
   )
