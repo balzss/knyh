@@ -12,7 +12,7 @@ import {
   SidebarFooter,
   useSidebar,
 } from '@/components/ui/sidebar'
-import { Button } from '@/components/ui/button'
+import { IconButton } from '@/components/inputs/IconButton'
 import {
   X,
   Settings,
@@ -38,6 +38,7 @@ type AppSidebarProps = {
 
 export function AppSidebar({ path }: AppSidebarProps) {
   const t = useTranslations('Navigation')
+  const tTopBar = useTranslations('TopBar')
   const { isMobile, setOpenMobile } = useSidebar()
   const { editor } = useEditMode()
   const { recipes } = useRecipes({ archived: false })
@@ -62,9 +63,11 @@ export function AppSidebar({ path }: AppSidebarProps) {
             >
               KONYHA
             </Link>
-            <Button variant="ghost" size="icon" onClick={() => setOpenMobile(false)}>
-              <X />
-            </Button>
+            <IconButton
+              icon={<X />}
+              tooltip={tTopBar('close')}
+              onClick={() => setOpenMobile(false)}
+            />
           </div>
         </SidebarHeader>
       )}

@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { Button } from '@/components/ui/button'
+import { IconButton } from '@/components/inputs/IconButton'
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -85,19 +85,18 @@ export function SidebarItemRow({
       {actions.length > 0 && (
         <DropdownMenu open={open} onOpenChange={(o) => onOpenChange(o)}>
           <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
+            <IconButton
+              icon={<MoreVertical className="h-4 w-4" />}
+              tooltip={tTag('moreOptions')}
+              iconSize="small"
               className={
-                `h-6 w-6 ml-1 transition-opacity ` +
+                `ml-1 transition-opacity ` +
                 (isMobile && alwaysShowActionsOnMobile
                   ? 'opacity-100'
                   : 'opacity-0 group-hover/tagrow:opacity-100 focus:opacity-100 data-[state=open]:opacity-100')
               }
               aria-label={tTag('actionsAriaLabel', { name: displayName })}
-            >
-              <MoreVertical className="h-4 w-4" />
-            </Button>
+            />
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="end"

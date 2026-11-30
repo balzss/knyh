@@ -18,6 +18,7 @@
     "tagRenamed": "Tag renamed",
     "tagDeleted": "Tag deleted",
     "actionsAriaLabel": "Actions for {name}",
+    "moreOptions": "More options",
     "renameDescription": "Recipes that use this tag keep it under the new name.",
     "tagNameLabel": "Tag name",
     "rename": "Rename",

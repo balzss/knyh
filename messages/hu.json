@@ -18,6 +18,7 @@
     "tagRenamed": "Címke átnevezve",
     "tagDeleted": "Címke törölve",
     "actionsAriaLabel": "Műveletek: {name}",
+    "moreOptions": "További lehetőségek",
     "renameDescription": "A címkét használó receptek az új néven tartják meg.",
     "tagNameLabel": "Címke neve",
     "rename": "Átnevezés",

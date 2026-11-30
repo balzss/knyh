@@ -35,7 +35,14 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
   return (
     <TooltipProvider>
       <Tooltip>
-        <TooltipTrigger asChild>
+        <TooltipTrigger
+          asChild
+          // Closing a menu or popover hands focus back to its trigger by script, which would reopen the tooltip.
+          // Keyboard focus still shows it.
+          onFocus={(e) => {
+            if (!e.currentTarget.matches(':focus-visible')) e.preventDefault()
+          }}
+        >
           <Button
             type={href ? undefined : 'button'}
             {...rest}
