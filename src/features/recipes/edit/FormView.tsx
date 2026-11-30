@@ -102,9 +102,10 @@ export function FormView({
     }
   }, [draftGetter, getValues, isDirty])
 
-  // Block navigation when there are unsaved changes
+  // Block navigation when there are unsaved changes. A new recipe is guarded by the parent,
+  // which offers to keep it as a draft.
   useFormNavigationGuard({
-    isDirty,
+    isDirty: isDirty && !!initialRecipe,
     message: {
       title: t('unsavedChanges'),
       description: t('unsavedChangesDescription'),

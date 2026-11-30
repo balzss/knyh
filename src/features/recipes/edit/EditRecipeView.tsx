@@ -22,6 +22,7 @@ import { RawView } from './RawView'
 import type { DraftGetter, SaveAction } from './use-save-action'
 import { useRecipes } from '@/features/recipes/hooks/use-recipes'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
+import { useNavigationGuard } from '@/app/providers/NavigationGuardProvider'
 import { useClosePage } from '@/hooks/use-close-page'
 import { getRecipeViewUrl } from '@/lib/urls'
 import { useIdeaMutations } from '@/features/ideas/use-ideas'
@@ -33,8 +34,6 @@ import {
   loadRecipeDraft,
   saveRecipeDraft,
 } from '@/features/recipes/lib/recipe-draft-cache'
-
-const DRAFT_SAVE_INTERVAL_MS = 1000
 
 /**
  * Reads what the user has entered in the current view. `null` means nothing to carry over,
@@ -61,6 +60,7 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
   const draftGetter = useRef<DraftGetter | null>(null)
   const [saveAction, setSaveAction] = useState<SaveAction | null>(null)
   const { confirm } = useConfirmDialog()
+  const { setNavigationGuard } = useNavigationGuard()
 
   const t = useTranslations('EditRecipeView')
   const tIdeas = useTranslations('IdeasPage')
@@ -79,25 +79,32 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
   usePageTitle(recipeToEdit ? `${t('editRecipe')}: ${recipeToEdit.title}` : t('newRecipe'))
   const inNewRecipeMode = !recipeId // if there is no recipe id, this is a new recipe
 
-  // Keep what the user has entered so an accidental exit or reload doesn't lose a new recipe
+  // Tell the user when the page opened with a draft kept on this device
   useEffect(() => {
-    if (!inNewRecipeMode) return
-    if (draft) myToast({ message: t('draftRestored') })
-    let lastSaved = ''
-    const timer = setInterval(() => {
-      const current = draftGetter.current?.()
-      // undefined: no view mounted, or markdown that isn't a single recipe yet
-      if (current === undefined) return
-      if (current === null) return clearRecipeDraft()
-      const serialized = JSON.stringify(current)
-      if (serialized === lastSaved) return
-      lastSaved = serialized
-      saveRecipeDraft(current)
-    }, DRAFT_SAVE_INTERVAL_MS)
-    return () => clearInterval(timer)
+    if (inNewRecipeMode && draft) myToast({ message: t('draftRestored') })
     // The restore notice only matters for the draft the page opened with
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inNewRecipeMode])
+
+  // Leaving a new recipe with content asks whether to keep it as a draft to continue later.
+  // Markdown that isn't a single recipe yet (undefined) can't be kept.
+  useEffect(() => {
+    if (!inNewRecipeMode) return
+    setNavigationGuard({
+      shouldBlock: () => draftGetter.current?.() !== null,
+      onLeave: () => {
+        const current = draftGetter.current?.()
+        if (current) saveRecipeDraft(current)
+      },
+      message: {
+        title: t('saveDraftTitle'),
+        description: t('saveDraftDescription'),
+        confirmText: t('saveDraft'),
+        cancelText: t('keepEditing'),
+      },
+    })
+    return () => setNavigationGuard(null)
+  }, [inNewRecipeMode, mode, setNavigationGuard, t])
 
   const handleSwitchMode = async (target: 'form' | 'raw') => {
     if (target === mode) return
@@ -191,7 +198,12 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
                 ))}
               </DropdownMenuRadioGroup>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => setFormResetTrigger((n) => n + 1)}>
+              <DropdownMenuItem
+                onClick={() => {
+                  if (inNewRecipeMode) clearRecipeDraft()
+                  setFormResetTrigger((n) => n + 1)
+                }}
+              >
                 {t(inNewRecipeMode ? 'clearRecipe' : 'resetChanges')}
               </DropdownMenuItem>
             </DropdownMenuContent>

@@ -8,6 +8,8 @@ interface NavigationGuardContextType {
 
 interface NavigationGuard {
   shouldBlock: () => boolean
+  /** Runs when the user confirms leaving, before the navigation happens */
+  onLeave?: () => void
   message: {
     title: string
     description: string
@@ -51,6 +53,7 @@ export function NavigationGuardProvider({ children }: NavigationGuardProviderPro
         event.preventDefault()
         const shouldLeave = await confirm(guard.message)
         if (shouldLeave) {
+          guard.onLeave?.()
           isNavigatingRef.current = true
           // Allow the navigation by going back again
           window.history.back()
@@ -87,6 +90,7 @@ export function NavigationGuardProvider({ children }: NavigationGuardProviderPro
 
           const shouldLeave = await confirm(guard.message)
           if (shouldLeave) {
+            guard.onLeave?.()
             isNavigatingRef.current = true
             // Clear the guard temporarily and trigger the navigation
             const currentGuard = guardRef.current
@@ -109,6 +113,7 @@ export function NavigationGuardProvider({ children }: NavigationGuardProviderPro
 
         const shouldLeave = await confirm(guard.message)
         if (shouldLeave) {
+          guard.onLeave?.()
           isNavigatingRef.current = true
           // Re-trigger the original click after clearing the guard
           const currentGuard = guardRef.current
