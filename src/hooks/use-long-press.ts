@@ -30,6 +30,7 @@ export function useLongPress(
   { delay = 500, enabled = true }: UseLongPressOptions = {}
 ): UseLongPressReturn {
   const timeoutRef = useRef<number | null>(null)
+  const forgetTimeoutRef = useRef<number | null>(null)
   const activatedRef = useRef(false)
   const startTimeRef = useRef<number>(0)
   const isTouchRef = useRef(false)
@@ -40,8 +41,26 @@ export function useLongPress(
     startTimeRef.current = 0
   }, [])
 
+  const clearForget = useCallback(() => {
+    if (forgetTimeoutRef.current) window.clearTimeout(forgetTimeoutRef.current)
+    forgetTimeoutRef.current = null
+  }, [])
+
+  // The click that follows a long press still has to see it, so a link can ignore that click. Forget it soon
+  // after, or a later click from a mouse or the keyboard, which never starts a press here, would be swallowed too.
+  const forgetSoon = useCallback(() => {
+    clearForget()
+    forgetTimeoutRef.current = window.setTimeout(() => {
+      activatedRef.current = false
+      forgetTimeoutRef.current = null
+    }, 500)
+  }, [clearForget])
+
   const start = useCallback(
     (e?: React.TouchEvent | React.PointerEvent) => {
+      // Every press starts clean, mouse presses included
+      activatedRef.current = false
+      clearForget()
       if (!enabled) return
       if (e && 'pointerType' in e) isTouchRef.current = e.pointerType === 'touch'
       else if (e) isTouchRef.current = true
@@ -53,7 +72,6 @@ export function useLongPress(
         const ignored = e.target.closest(IGNORED_TARGETS)
         if (ignored && container.contains(ignored)) return
       }
-      activatedRef.current = false
       startTimeRef.current = Date.now()
       clear()
       timeoutRef.current = window.setTimeout(() => {
@@ -61,11 +79,13 @@ export function useLongPress(
         callback()
       }, delay)
     },
-    [callback, delay, enabled, clear]
+    [callback, delay, enabled, clear, clearForget]
   )
 
   const end = useCallback(
     (e: React.TouchEvent | React.PointerEvent) => {
+      // Before the enabled check: a long press can disable itself, as a recipe card does by entering selection mode
+      if (activatedRef.current) forgetSoon()
       if (!enabled) return
       const pressDuration = startTimeRef.current ? Date.now() - startTimeRef.current : 0
       clear()
@@ -76,11 +96,12 @@ export function useLongPress(
         e.stopPropagation()
       }
     },
-    [enabled, clear, delay]
+    [enabled, clear, delay, forgetSoon]
   )
 
   const cancel = useCallback(
     (e?: React.TouchEvent | React.PointerEvent) => {
+      if (activatedRef.current) forgetSoon()
       if (!enabled) return
       clear()
       if (e) {
@@ -88,7 +109,7 @@ export function useLongPress(
         e.stopPropagation()
       }
     },
-    [enabled, clear]
+    [enabled, clear, forgetSoon]
   )
 
   // Touch long presses on links open the browser's own link menu (Android) or preview (iOS), which hides
@@ -104,17 +125,19 @@ export function useLongPress(
     return activatedRef.current
   }, [])
 
-  // Reset the long press state after a short delay to handle subsequent clicks
+  // A recipe card turns its long press off in selection mode, and the press that got it there can end on an element
+  // that selection mode removed, so `end` never sees it. Once the long press is back on, that press is long over.
   useEffect(() => {
-    if (activatedRef.current) {
-      const resetTimeout = setTimeout(() => {
-        activatedRef.current = false
-      }, 100)
-      return () => clearTimeout(resetTimeout)
-    }
-  }, [])
+    if (enabled) activatedRef.current = false
+  }, [enabled])
 
-  useEffect(() => () => clear(), [clear])
+  useEffect(
+    () => () => {
+      clear()
+      clearForget()
+    },
+    [clear, clearForget]
+  )
 
   return {
     bind: {
