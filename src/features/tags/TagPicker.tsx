@@ -12,8 +12,15 @@ import {
   CommandSeparator,
 } from '@/components/ui/command'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import {
+  ResponsiveDialog,
+  ResponsiveDialogContent,
+  ResponsiveDialogTitle,
+  ResponsiveDialogTrigger,
+} from '@/components/layout/ResponsiveDialog'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { myToast } from '@/components/feedback/toast'
-import { getErrorMessage } from '@/lib/utils'
+import { cn, getErrorMessage } from '@/lib/utils'
 import { foldTagName, MAX_TAG_NAME_LENGTH, normalizeTagName } from '@shared/tag-name'
 import type { Tag } from '@shared/types'
 import { useTags } from './use-tags'
@@ -40,6 +47,7 @@ export function TagPicker({
   fullWidth = false,
 }: TagPickerProps) {
   const t = useTranslations('TagActions')
+  const isMobile = useIsMobile()
   const [open, setOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
 
@@ -88,75 +96,109 @@ export function TagPicker({
     }
   }
 
-  return (
-    <Popover
-      open={open}
-      onOpenChange={(next) => {
-        setOpen(next)
-        if (!next) setSearchTerm('')
-      }}
+  const trigger = fullWidth ? (
+    <Button
+      type="button"
+      variant="ghost"
+      role="combobox"
+      aria-expanded={open}
+      className="w-full font-normal text-muted-foreground justify-start hover:bg-transparent"
     >
-      <PopoverTrigger asChild>
-        {fullWidth ? (
-          <Button
-            type="button"
-            variant="ghost"
-            role="combobox"
-            aria-expanded={open}
-            className="w-full font-normal text-muted-foreground justify-start hover:bg-transparent"
-          >
-            <Plus size={16} style={{ marginRight: '1px' }} />
-            {buttonLabel}
-          </Button>
-        ) : (
-          <Button type="button" variant="outline" role="combobox" aria-expanded={open}>
-            <TagIcon />
-            {buttonLabel}
-          </Button>
+      <Plus size={16} style={{ marginRight: '1px' }} />
+      {buttonLabel}
+    </Button>
+  ) : (
+    <Button type="button" variant="outline" role="combobox" aria-expanded={open}>
+      <TagIcon />
+      {buttonLabel}
+    </Button>
+  )
+
+  const matchGroup = available.length > 0 && (
+    <CommandGroup>
+      {available.map((tag) => (
+        <CommandItem
+          key={tag.id}
+          value={tag.displayName}
+          onSelect={() => pick(tag)}
+          className="cursor-pointer pl-8"
+        >
+          {tag.displayName}
+        </CommandItem>
+      ))}
+    </CommandGroup>
+  )
+
+  const createGroup = canCreate && (
+    <CommandGroup forceMount>
+      <CommandItem
+        forceMount
+        disabled={createTag.isPending}
+        onSelect={handleCreate}
+        value={`__create__${newName}`}
+        className="cursor-pointer"
+      >
+        <Plus />
+        {t('createTagOption', { name: newName })}
+      </CommandItem>
+    </CommandGroup>
+  )
+
+  const command = (
+    <Command
+      filter={matchesSearch}
+      // In the drawer the input goes below the results, next to the keyboard
+      className={cn(
+        isMobile &&
+          'bg-transparent flex-col-reverse [&_[cmdk-input-wrapper]]:border-b-0 [&_[cmdk-input-wrapper]]:border-t'
+      )}
+    >
+      <CommandInput
+        placeholder={allowCreate ? t('findOrCreateTag') : t('findTag')}
+        value={searchTerm}
+        onValueChange={setSearchTerm}
+        maxLength={MAX_TAG_NAME_LENGTH}
+      />
+      <CommandList
+        className={cn(
+          // Bottom-anchored: the DOM runs from nearest to the input outwards and the list starts
+          // scrolled to the bottom. Matches come first in the DOM, so the best one is nearest the input.
+          isMobile &&
+            'flex flex-col-reverse [&_[cmdk-list-sizer]]:flex [&_[cmdk-list-sizer]]:flex-col-reverse [&_[cmdk-group-items]]:flex [&_[cmdk-group-items]]:flex-col-reverse'
         )}
-      </PopoverTrigger>
+      >
+        {/* With creating on, an unmatched search always offers the create item instead. */}
+        {!allowCreate && <CommandEmpty>{t('noTagFound')}</CommandEmpty>}
+        {matchGroup}
+        <CommandSeparator />
+        {createGroup}
+      </CommandList>
+    </Command>
+  )
+
+  const handleOpenChange = (next: boolean) => {
+    setOpen(next)
+    if (!next) setSearchTerm('')
+  }
+
+  // On phones a popover ends up under the on-screen keyboard, so use the keyboard-aware drawer.
+  if (isMobile) {
+    return (
+      <ResponsiveDialog open={open} onOpenChange={handleOpenChange}>
+        <ResponsiveDialogTrigger asChild>{trigger}</ResponsiveDialogTrigger>
+        <ResponsiveDialogContent onCloseAutoFocus={handleClosed}>
+          <ResponsiveDialogTitle className="sr-only">{buttonLabel}</ResponsiveDialogTitle>
+          {command}
+        </ResponsiveDialogContent>
+      </ResponsiveDialog>
+    )
+  }
+
+  return (
+    <Popover open={open} onOpenChange={handleOpenChange}>
+      <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent className="p-0" align="start" onCloseAutoFocus={handleClosed}>
-        <Command filter={matchesSearch}>
-          <CommandInput
-            placeholder={allowCreate ? t('findOrCreateTag') : t('findTag')}
-            value={searchTerm}
-            onValueChange={setSearchTerm}
-            maxLength={MAX_TAG_NAME_LENGTH}
-          />
-          <CommandList>
-            {/* With creating on, an unmatched search always offers the create item instead. */}
-            {!allowCreate && <CommandEmpty>{t('noTagFound')}</CommandEmpty>}
-            {available.length > 0 && (
-              <CommandGroup>
-                {available.map((tag) => (
-                  <CommandItem
-                    key={tag.id}
-                    value={tag.displayName}
-                    onSelect={() => pick(tag)}
-                    className="cursor-pointer pl-8"
-                  >
-                    {tag.displayName}
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-            )}
-            <CommandSeparator />
-            {canCreate && (
-              <CommandGroup forceMount>
-                <CommandItem
-                  forceMount
-                  disabled={createTag.isPending}
-                  onSelect={handleCreate}
-                  value={`__create__${newName}`}
-                  className="cursor-pointer"
-                >
-                  <Plus />
-                  {t('createTagOption', { name: newName })}
-                </CommandItem>
-              </CommandGroup>
-            )}
-          </CommandList>
-        </Command>
+        {command}
       </PopoverContent>
     </Popover>
   )
