@@ -45,6 +45,8 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
         >
           <Button
             type={href ? undefined : 'button'}
+            // The tooltip is only in the DOM while open, so it can't name the button for screen readers
+            aria-label={typeof tooltip === 'string' ? tooltip : undefined}
             {...rest}
             ref={ref}
             variant={variant}

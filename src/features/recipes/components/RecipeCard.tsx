@@ -45,7 +45,8 @@ export function RecipeCard({
     () => {
       onSelect?.(!isSelected)
     },
-    { enabled: !selectionMode }
+    // Visitors who can't select keep the browser's own long-press menu on the link
+    { enabled: !!onSelect && !selectionMode }
   )
 
   const { title, totalTime, id, status } = recipeData
@@ -79,30 +80,6 @@ export function RecipeCard({
           <Highlight text={contentMatch.text} term={highlight} />
         </p>
       )}
-      <div
-        className={cn(
-          'flex absolute top-2 right-2 transition-all duration-100 ease-in-out',
-          // On phones the check button only shows in selection mode, since a long tap enters it
-          selectionMode && !isDropdownOpen
-            ? 'opacity-100'
-            : isHovered && !isDropdownOpen
-              ? 'max-sm:opacity-0 max-sm:pointer-events-none'
-              : 'opacity-0 pointer-events-none'
-        )}
-      >
-        {onSelect && (
-          <IconButton
-            icon={isSelected ? <CircleCheckBig /> : <Circle />}
-            tooltip={isSelected ? t('unselect') : t('select')}
-            className={cn('h-8 w-8', isSelected && 'text-primary hover:text-primary')}
-            onClick={(e) => {
-              e.stopPropagation()
-              e.preventDefault()
-              onSelect(!isSelected)
-            }}
-          />
-        )}
-      </div>
     </>
   )
 
@@ -117,8 +94,8 @@ export function RecipeCard({
           setIsHovered(false)
         }
       }}
-      className={`transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:rounded-md relative flex flex-col gap-3 p-3 sm:p-4 ${inDevelopment ? 'border-transparent' : isSelected ? 'border-primary' : ''} ${selectionMode ? 'cursor-pointer select-none' : ''}`}
-      tabIndex={0}
+      // The card itself isn't a tab stop: keyboard focus on its link rings the whole card
+      className={`transition-colors duration-150 has-[[data-recipe-link]:focus-visible]:ring-2 has-[[data-recipe-link]:focus-visible]:ring-primary has-[[data-recipe-link]:focus-visible]:ring-offset-2 has-[[data-recipe-link]:focus-visible]:ring-offset-background relative flex flex-col gap-3 p-3 sm:p-4 ${inDevelopment ? 'border-transparent' : isSelected ? 'border-primary' : ''} ${selectionMode ? 'cursor-pointer select-none' : ''}`}
       onClick={selectionMode ? () => onSelect?.(!isSelected) : undefined}
       {...longPressBind}
       role="article"
@@ -146,7 +123,8 @@ export function RecipeCard({
         ) : (
           <Link
             to={getRecipeViewUrl(id)}
-            className="flex flex-col gap-1"
+            data-recipe-link
+            className="flex flex-col gap-1 focus-visible:outline-none"
             onClick={(e) => {
               if (wasLongPress()) {
                 e.preventDefault()
@@ -159,6 +137,31 @@ export function RecipeCard({
           </Link>
         )}
       </CardHeader>
+      {/* Outside the link, since a button can't sit inside one. The card is the positioned parent. */}
+      {onSelect && (
+        <div
+          className={cn(
+            'flex absolute top-2 right-2 transition-all duration-100 ease-in-out',
+            // On phones the check button only shows in selection mode, since a long tap enters it
+            selectionMode && !isDropdownOpen
+              ? 'opacity-100'
+              : isHovered && !isDropdownOpen
+                ? 'max-sm:opacity-0 max-sm:pointer-events-none'
+                : 'opacity-0 pointer-events-none'
+          )}
+        >
+          <IconButton
+            icon={isSelected ? <CircleCheckBig /> : <Circle />}
+            tooltip={isSelected ? t('unselect') : t('select')}
+            className={cn('h-8 w-8', isSelected && 'text-primary hover:text-primary')}
+            onClick={(e) => {
+              // Keeps the card's own selection-mode click from toggling it straight back
+              e.stopPropagation()
+              onSelect(!isSelected)
+            }}
+          />
+        </div>
+      )}
       <CardFooter className="mt-auto flex-col items-stretch gap-3 p-0 sm:flex-row sm:flex-wrap sm:items-end">
         {/* Tags and actions share a row from sm up and stack on phones. Each tag line is as tall
             as an action button (28 px, so 3 px above and below the 22 px tag), which keeps their

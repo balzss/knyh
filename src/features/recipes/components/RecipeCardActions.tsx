@@ -25,6 +25,7 @@ import { getRecipeViewUrl, getRecipeEditUrl } from '@/lib/urls'
 import { useEditMode } from '@/app/providers/EditModeProvider'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { swallowNextClick } from '@/lib/swallow-next-click'
+import { getErrorMessage } from '@/lib/utils'
 import type { Recipe } from '@shared/types'
 
 type RecipeCardActionsProps = {
@@ -46,13 +47,20 @@ export function RecipeCardActions({
   const t = useTranslations('RecipeCard')
   const { editor } = useEditMode()
   const isMobile = useIsMobile()
-  const { updateRecipe, createRecipe } = useRecipeMutations()
+  const { updateRecipes, createRecipe } = useRecipeMutations()
+  const { id, title, status } = recipeData
+  const inDevelopment = status === 'development'
+
+  const showError = useCallback(
+    (error: unknown) => myToast({ message: `${t('actionFailed')} ${getErrorMessage(error)}` }),
+    [t]
+  )
 
   const handleDuplicateRecipe = useCallback(async () => {
     const { id: _id, ...recipeDataWithoutId } = recipeData
     const duplicatedRecipe = {
       ...recipeDataWithoutId,
-      title: `${recipeData.title} (Copy)`,
+      title: t('copyTitle', { title: recipeData.title }),
       // A copy is new work, so it starts out in development
       status: 'development' as const,
     }
@@ -62,52 +70,60 @@ export function RecipeCardActions({
           message: t('recipeDuplicated'),
         })
       },
+      onError: showError,
     })
-  }, [createRecipe, recipeData, t])
+  }, [createRecipe, recipeData, t, showError])
 
+  // Archiving and status changes send only the changed field. Sending the whole recipe would write back
+  // the list's cached copy over newer edits, and would count a status change as an edit to the recipe.
   const handleArchiveRecipe = useCallback(
     (archived: boolean = true) => {
-      const { id, ...data } = recipeData
-      updateRecipe.mutate(
-        { id, data: { ...data, archived } },
+      updateRecipes.mutate(
+        { ids: [id], data: { archived } },
         {
           onSuccess: () => {
             myToast({
               message: archived ? t('recipeArchived') : t('recipeRestored'),
               action: {
                 label: t('undo'),
-                onClick: () => updateRecipe.mutate({ id, data: { ...data, archived: !archived } }),
+                onClick: () =>
+                  updateRecipes.mutate(
+                    { ids: [id], data: { archived: !archived } },
+                    { onError: showError }
+                  ),
               },
             })
           },
+          onError: showError,
         }
       )
     },
-    [updateRecipe, recipeData, t]
+    [updateRecipes, id, t, showError]
   )
 
-  const { id, title, status } = recipeData
-  const inDevelopment = status === 'development'
-
   const handleToggleStatus = useCallback(() => {
-    const { id, ...data } = recipeData
-    const previous = data.status
+    const previous = status
     const next = previous === 'development' ? 'ready' : 'development'
-    updateRecipe.mutate(
-      { id, data: { ...data, status: next } },
+    updateRecipes.mutate(
+      { ids: [id], data: { status: next } },
       {
         onSuccess: () => {
           myToast({
             message: t('statusChanged', { status: next }),
             action: {
               label: t('undo'),
-              onClick: () => updateRecipe.mutate({ id, data: { ...data, status: previous } }),
+              onClick: () =>
+                updateRecipes.mutate(
+                  { ids: [id], data: { status: previous } },
+                  { onError: showError }
+                ),
             },
           })
         },
+        onError: showError,
       }
     )
-  }, [updateRecipe, recipeData, t])
+  }, [updateRecipes, id, status, t, showError])
   const recipeUrl = `${window.location.origin}${getRecipeViewUrl(id)}`
 
   if (archivedMode) {
