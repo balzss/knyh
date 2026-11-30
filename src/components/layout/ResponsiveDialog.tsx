@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ComponentProps } from 'react'
+import { createContext, useContext, useLayoutEffect, useState, type ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
 import { useIsMobile } from '@/hooks/use-mobile'
 import {
@@ -22,19 +22,27 @@ import {
 
 /** A dialog on larger screens and a bottom drawer on phones, with the same parts either way */
 const MobileContext = createContext(false)
+/** The `open` prop, or undefined when the caller leaves the dialog uncontrolled */
+const OpenContext = createContext<boolean | undefined>(undefined)
 
-/** Height of the on-screen keyboard and the visible area above it, tracked from the visual viewport */
-function useKeyboardInset() {
+/** Height of the on-screen keyboard and the visible area above it, tracked from the visual viewport while enabled */
+function useKeyboardInset(enabled: boolean) {
   const [inset, setInset] = useState({ keyboard: 0, visibleHeight: window.innerHeight })
 
-  useEffect(() => {
+  // A layout effect, so a drawer that opens after the viewport changed paints with fresh values
+  useLayoutEffect(() => {
     const vv = window.visualViewport
-    if (!vv) return
-    const update = () =>
-      setInset({
+    if (!enabled || !vv) return
+    const update = () => {
+      const next = {
         keyboard: Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)),
         visibleHeight: vv.height,
-      })
+      }
+      // Viewport scroll events often change neither value, so skip those re-renders
+      setInset((prev) =>
+        prev.keyboard === next.keyboard && prev.visibleHeight === next.visibleHeight ? prev : next
+      )
+    }
     update()
     vv.addEventListener('resize', update)
     vv.addEventListener('scroll', update)
@@ -42,7 +50,7 @@ function useKeyboardInset() {
       vv.removeEventListener('resize', update)
       vv.removeEventListener('scroll', update)
     }
-  }, [])
+  }, [enabled])
 
   return inset
 }
@@ -52,10 +60,12 @@ export function ResponsiveDialog(props: ComponentProps<typeof Dialog>) {
   const Root = isMobile ? Drawer : Dialog
   return (
     <MobileContext.Provider value={isMobile}>
-      <Root
-        {...props}
-        {...(isMobile && { shouldScaleBackground: false, repositionInputs: false })}
-      />
+      <OpenContext.Provider value={props.open}>
+        <Root
+          {...props}
+          {...(isMobile && { shouldScaleBackground: false, repositionInputs: false })}
+        />
+      </OpenContext.Provider>
     </MobileContext.Provider>
   )
 }
@@ -76,7 +86,9 @@ export function ResponsiveDialogContent({
   ...props
 }: ComponentProps<typeof DialogContent>) {
   const isMobile = useContext(MobileContext)
-  const { keyboard, visibleHeight } = useKeyboardInset()
+  const open = useContext(OpenContext)
+  // Only an open drawer listens to the viewport: a list renders one closed share dialog per recipe
+  const { keyboard, visibleHeight } = useKeyboardInset(isMobile && open !== false)
   if (isMobile) {
     // The content is portaled, but React events still bubble to the trigger's ancestors (e.g. the
     // recipe card's long-press and selection handlers), so stop them here.

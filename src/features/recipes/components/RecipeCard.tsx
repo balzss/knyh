@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import { useTranslations } from 'use-intl'
 import { cn } from '@/lib/utils'
 import { Link } from 'react-router-dom'
@@ -19,7 +19,8 @@ type RecipeCardProps = {
   tags: Tag[]
   isSelected?: boolean
   selectionMode?: boolean
-  onSelect?: (isSelected: boolean) => void
+  /** Takes the recipe id, so the list can pass one stable function to every card */
+  onSelect?: (id: string, isSelected: boolean) => void
   archivedMode?: boolean
   recipeData: Recipe
   highlight?: string
@@ -27,7 +28,8 @@ type RecipeCardProps = {
   contentMatch?: ContentMatch
 }
 
-export function RecipeCard({
+// Memoized so a keystroke in the search box or a change to another card's selection doesn't re-render every card
+export const RecipeCard = memo(function RecipeCard({
   tags,
   isSelected = false,
   selectionMode = false,
@@ -41,16 +43,15 @@ export function RecipeCard({
   const formatTotalTime = useFormatTotalTime()
   const [isHovered, setIsHovered] = useState<boolean>(false)
   const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false)
+  const { title, totalTime, id, status } = recipeData
+  const inDevelopment = status === 'development'
   const { bind: longPressBind, wasLongPress } = useLongPress(
     () => {
-      onSelect?.(!isSelected)
+      onSelect?.(id, !isSelected)
     },
     // Visitors who can't select keep the browser's own long-press menu on the link
     { enabled: !!onSelect && !selectionMode }
   )
-
-  const { title, totalTime, id, status } = recipeData
-  const inDevelopment = status === 'development'
 
   const headerContent = (
     <>
@@ -96,7 +97,7 @@ export function RecipeCard({
       }}
       // The card itself isn't a tab stop: keyboard focus on its link rings the whole card
       className={`transition-colors duration-150 has-[[data-recipe-link]:focus-visible]:ring-2 has-[[data-recipe-link]:focus-visible]:ring-primary has-[[data-recipe-link]:focus-visible]:ring-offset-2 has-[[data-recipe-link]:focus-visible]:ring-offset-background relative flex flex-col gap-3 p-3 sm:p-4 ${inDevelopment ? 'border-transparent' : isSelected ? 'border-primary' : ''} ${selectionMode ? 'cursor-pointer select-none' : ''}`}
-      onClick={selectionMode ? () => onSelect?.(!isSelected) : undefined}
+      onClick={selectionMode ? () => onSelect?.(id, !isSelected) : undefined}
       {...longPressBind}
       role="article"
       aria-label={t('recipeLabel', { title })}
@@ -157,7 +158,7 @@ export function RecipeCard({
             onClick={(e) => {
               // Keeps the card's own selection-mode click from toggling it straight back
               e.stopPropagation()
-              onSelect(!isSelected)
+              onSelect(id, !isSelected)
             }}
           />
         </div>
@@ -190,10 +191,10 @@ export function RecipeCard({
             recipeData={recipeData}
             archivedMode={archivedMode}
             onMenuOpenChange={setIsDropdownOpen}
-            onSelect={onSelect && (() => onSelect(true))}
+            onSelect={onSelect && (() => onSelect(id, true))}
           />
         </div>
       </CardFooter>
     </Card>
   )
-}
+})

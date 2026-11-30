@@ -122,7 +122,7 @@ export default function ArchivePage() {
                 recipeData={recipe}
                 tags={recipe.tags}
                 isSelected={selection.includes(recipe.id)}
-                onSelect={editor ? (selected) => select(recipe.id, selected) : undefined}
+                onSelect={editor ? select : undefined}
                 archivedMode
               />
             </motion.div>

@@ -16,49 +16,63 @@ type UpdateRecipesPayload = {
   data: Partial<CreateRecipePayload>
 }
 
-export const useRecipeMutations = () => {
+// A helper to invalidate the recipes query after any successful mutation. Tag counts follow the recipes.
+const useInvalidateRecipesQuery = () => {
   const queryClient = useQueryClient()
-
-  // A helper to invalidate the recipes query after any successful mutation. Tag counts follow the recipes.
-  const invalidateRecipesQuery = () => {
+  return () => {
     queryClient.invalidateQueries({ queryKey: ['recipes'] })
     queryClient.invalidateQueries({ queryKey: ['tags'] })
   }
+}
 
-  const createRecipe = useMutation({
+export const useCreateRecipe = () =>
+  useMutation({
     mutationFn: (payload: CreateRecipePayload | CreateRecipePayload[]) =>
       api<Recipe[]>('/api/recipes', {
         method: 'POST',
         json: Array.isArray(payload) ? payload : [payload],
       }),
-    onSuccess: invalidateRecipesQuery,
+    onSuccess: useInvalidateRecipesQuery(),
   })
 
-  const updateRecipe = useMutation({
+export const useUpdateRecipe = () =>
+  useMutation({
     mutationFn: ({ id, data }: UpdateRecipePayload) =>
       api<Recipe>(`/api/recipes/${id}`, { method: 'PUT', json: data }),
-    onSuccess: invalidateRecipesQuery,
+    onSuccess: useInvalidateRecipesQuery(),
   })
 
-  const updateRecipes = useMutation({
+export const useUpdateRecipes = () =>
+  useMutation({
     mutationFn: ({ ids, data }: UpdateRecipesPayload) =>
       api<Recipe[]>('/api/recipes', { method: 'PATCH', json: { ids, data } }),
-    onSuccess: invalidateRecipesQuery,
+    onSuccess: useInvalidateRecipesQuery(),
   })
 
-  const deleteRecipe = useMutation({
+export const useDeleteRecipe = () =>
+  useMutation({
     mutationFn: (recipeId: string) =>
       api<{ message: string }>(`/api/recipes/${recipeId}`, { method: 'DELETE' }),
-    onSuccess: invalidateRecipesQuery,
+    onSuccess: useInvalidateRecipesQuery(),
   })
 
-  const deleteRecipes = useMutation({
+export const useDeleteRecipes = () =>
+  useMutation({
     mutationFn: async (ids: string[]): Promise<string[]> => {
       await Promise.all(ids.map((id) => api(`/api/recipes/${id}`, { method: 'DELETE' })))
       return ids
     },
-    onSuccess: invalidateRecipesQuery,
+    onSuccess: useInvalidateRecipesQuery(),
   })
 
-  return { createRecipe, updateRecipe, updateRecipes, deleteRecipe, deleteRecipes }
-}
+/**
+ * Every recipe mutation at once, for pages and editors. Components rendered once per recipe should use the
+ * single hooks instead, since each mutation subscribes to the mutation cache.
+ */
+export const useRecipeMutations = () => ({
+  createRecipe: useCreateRecipe(),
+  updateRecipe: useUpdateRecipe(),
+  updateRecipes: useUpdateRecipes(),
+  deleteRecipe: useDeleteRecipe(),
+  deleteRecipes: useDeleteRecipes(),
+})

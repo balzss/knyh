@@ -98,7 +98,7 @@ export default function HomePage() {
         tags={recipe.tags}
         recipeData={recipe}
         isSelected={selection.includes(recipe.id)}
-        onSelect={editor ? (selected) => select(recipe.id, selected) : undefined}
+        onSelect={editor ? select : undefined}
       />
     </motion.div>
   )

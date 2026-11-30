@@ -20,7 +20,7 @@ import {
 import { IconButton } from '@/components/inputs/IconButton'
 import { myToast } from '@/components/feedback/toast'
 import { ShareDialog } from './ShareDialog'
-import { useRecipeMutations } from '@/features/recipes/hooks/use-recipe-mutations'
+import { useCreateRecipe, useUpdateRecipes } from '@/features/recipes/hooks/use-recipe-mutations'
 import { getRecipeViewUrl, getRecipeEditUrl } from '@/lib/urls'
 import { useEditMode } from '@/app/providers/EditModeProvider'
 import { useIsMobile } from '@/hooks/use-mobile'
@@ -47,7 +47,8 @@ export function RecipeCardActions({
   const t = useTranslations('RecipeCard')
   const { editor } = useEditMode()
   const isMobile = useIsMobile()
-  const { updateRecipes, createRecipe } = useRecipeMutations()
+  const createRecipe = useCreateRecipe()
+  const updateRecipes = useUpdateRecipes()
   const { id, title, status } = recipeData
   const inDevelopment = status === 'development'
 
