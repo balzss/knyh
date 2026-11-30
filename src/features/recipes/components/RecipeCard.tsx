@@ -1,4 +1,4 @@
-import { memo, useState } from 'react'
+import { memo } from 'react'
 import { useTranslations } from 'use-intl'
 import { cn } from '@/lib/utils'
 import { Link } from 'react-router-dom'
@@ -41,8 +41,6 @@ export const RecipeCard = memo(function RecipeCard({
 }: RecipeCardProps) {
   const t = useTranslations('RecipeCard')
   const formatTotalTime = useFormatTotalTime()
-  const [isHovered, setIsHovered] = useState<boolean>(false)
-  const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false)
   const { title, totalTime, id, status } = recipeData
   const inDevelopment = status === 'development'
   const { bind: longPressBind, wasLongPress } = useLongPress(
@@ -86,17 +84,9 @@ export const RecipeCard = memo(function RecipeCard({
 
   return (
     <Card
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      // Set isHovered to true when the card gains focus, and only set it to false when focus moves completely outside the card
-      onFocus={() => setIsHovered(true)}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) {
-          setIsHovered(false)
-        }
-      }}
-      // The card itself isn't a tab stop: keyboard focus on its link rings the whole card
-      className={`transition-colors duration-150 has-[[data-recipe-link]:focus-visible]:ring-2 has-[[data-recipe-link]:focus-visible]:ring-primary has-[[data-recipe-link]:focus-visible]:ring-offset-2 has-[[data-recipe-link]:focus-visible]:ring-offset-background relative flex flex-col gap-3 p-3 sm:p-4 ${inDevelopment ? 'border-transparent' : isSelected ? 'border-primary' : ''} ${selectionMode ? 'cursor-pointer select-none' : ''}`}
+      // The card itself isn't a tab stop: keyboard focus on its link rings the whole card.
+      // `group/card` lets the select button and the actions show on hover and keyboard focus.
+      className={`group/card transition-colors duration-150 has-[[data-recipe-link]:focus-visible]:ring-2 has-[[data-recipe-link]:focus-visible]:ring-primary has-[[data-recipe-link]:focus-visible]:ring-offset-2 has-[[data-recipe-link]:focus-visible]:ring-offset-background relative flex flex-col gap-3 p-3 sm:p-4 ${inDevelopment ? 'border-transparent' : isSelected ? 'border-primary' : ''} ${selectionMode ? 'cursor-pointer select-none' : ''}`}
       onClick={selectionMode ? () => onSelect?.(id, !isSelected) : undefined}
       {...longPressBind}
       role="article"
@@ -143,12 +133,12 @@ export const RecipeCard = memo(function RecipeCard({
         <div
           className={cn(
             'flex absolute top-2 right-2 transition-all duration-100 ease-in-out',
-            // On phones the check button only shows in selection mode, since a long tap enters it
-            selectionMode && !isDropdownOpen
+            selectionMode
               ? 'opacity-100'
-              : isHovered && !isDropdownOpen
-                ? 'max-sm:opacity-0 max-sm:pointer-events-none'
-                : 'opacity-0 pointer-events-none'
+              : // Shows on hover or keyboard focus. Touch devices can't hover, and a long press enters selection mode there.
+                'opacity-0 pointer-events-none [@media(hover:hover)]:group-hover/card:opacity-100 [@media(hover:hover)]:group-hover/card:pointer-events-auto group-has-[:focus-visible]/card:opacity-100 group-has-[:focus-visible]/card:pointer-events-auto',
+            // Out of the way while the card's menu is open
+            'group-has-[[aria-expanded=true]]/card:!opacity-0 group-has-[[aria-expanded=true]]/card:!pointer-events-none'
           )}
         >
           <IconButton
@@ -185,12 +175,20 @@ export const RecipeCard = memo(function RecipeCard({
           </div>
         )}
         <div
-          className={`ml-auto flex gap-2 [&_a]:h-7 [&_a]:w-7 [&_button]:h-7 [&_button]:w-7 ${isHovered || isDropdownOpen ? 'opacity-100' : 'sm:opacity-0 sm:pointer-events-none'} ${selectionMode ? 'invisible' : ''} transition-all duration-100 ease-in-out`}
+          className={cn(
+            'ml-auto flex gap-2 [&_a]:h-7 [&_a]:w-7 [&_button]:h-7 [&_button]:w-7 transition-all duration-100 ease-in-out',
+            // Hidden until hover or keyboard focus on devices that can hover. Touch devices always show them.
+            '[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:pointer-events-none',
+            'group-hover/card:opacity-100 group-hover/card:pointer-events-auto',
+            'group-has-[:focus-visible]/card:opacity-100 group-has-[:focus-visible]/card:pointer-events-auto',
+            // The menu and the share dialog are portaled out of the card, so their open trigger keeps the actions up
+            'group-has-[[aria-expanded=true]]/card:opacity-100 group-has-[[aria-expanded=true]]/card:pointer-events-auto',
+            selectionMode && 'invisible'
+          )}
         >
           <RecipeCardActions
             recipeData={recipeData}
             archivedMode={archivedMode}
-            onMenuOpenChange={setIsDropdownOpen}
             onSelect={onSelect && (() => onSelect(id, true))}
           />
         </div>

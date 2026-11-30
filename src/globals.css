@@ -116,6 +116,12 @@ body {
   }
 }
 
+/* Tooltips are labels, so the pointer passes through them to what's underneath. A recipe card under its own
+   tooltip stays hovered and keeps its buttons showing. Radix still keeps a tooltip open while the pointer is on it. */
+[data-radix-popper-content-wrapper]:has(> [data-tooltip]) {
+  pointer-events: none;
+}
+
 /* TODO: Remove this workaround once Chrome Android fixes the password manager popup issue */
 /* This prevents search input decorations when using type="search" as workaround for Android Chrome */
 /* password manager popup appearing on non-password inputs */

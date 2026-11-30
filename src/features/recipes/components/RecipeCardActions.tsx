@@ -31,19 +31,12 @@ import type { Recipe } from '@shared/types'
 type RecipeCardActionsProps = {
   recipeData: Recipe
   archivedMode: boolean
-  /** Lets the card keep its actions visible while the menu is open */
-  onMenuOpenChange: (open: boolean) => void
   /** Puts the card into selection mode, selecting it */
   onSelect?: () => void
 }
 
 /** The buttons in the bottom corner of a recipe card. Which ones show depends on the mode. */
-export function RecipeCardActions({
-  recipeData,
-  archivedMode,
-  onMenuOpenChange,
-  onSelect,
-}: RecipeCardActionsProps) {
+export function RecipeCardActions({ recipeData, archivedMode, onSelect }: RecipeCardActionsProps) {
   const t = useTranslations('RecipeCard')
   const { editor } = useEditMode()
   const isMobile = useIsMobile()
@@ -156,7 +149,7 @@ export function RecipeCardActions({
         recipeUrl={recipeUrl}
       />
       {editor && (
-        <DropdownMenu onOpenChange={onMenuOpenChange}>
+        <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <IconButton icon={<EllipsisVertical />} tooltip={t('moreOptions')} iconSize="small" />
           </DropdownMenuTrigger>
