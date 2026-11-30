@@ -9,6 +9,7 @@ import {
 import { SidebarMenuSubButton } from '@/components/ui/sidebar'
 import { MoreVertical } from 'lucide-react'
 import { useLongPress } from '@/hooks/use-long-press'
+import { swallowNextClick } from '@/lib/swallow-next-click'
 import { useTranslations } from 'use-intl'
 
 interface SidebarAction {
@@ -100,6 +101,9 @@ export function SidebarItemRow({
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="end"
+            // On touch devices the finger covers what's below the row, so prefer opening upward (Radix flips if there's no room)
+            side={isMobile ? 'top' : 'bottom'}
+            onPointerDownOutside={swallowNextClick}
             onCloseAutoFocus={(event) => {
               if (dialogOpenedRef.current) {
                 event.preventDefault()

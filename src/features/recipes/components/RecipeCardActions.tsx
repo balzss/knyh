@@ -23,6 +23,8 @@ import { ShareDialog } from './ShareDialog'
 import { useRecipeMutations } from '@/features/recipes/hooks/use-recipe-mutations'
 import { getRecipeViewUrl, getRecipeEditUrl } from '@/lib/urls'
 import { useEditMode } from '@/app/providers/EditModeProvider'
+import { useIsMobile } from '@/hooks/use-mobile'
+import { swallowNextClick } from '@/lib/swallow-next-click'
 import type { Recipe } from '@shared/types'
 
 type RecipeCardActionsProps = {
@@ -43,6 +45,7 @@ export function RecipeCardActions({
 }: RecipeCardActionsProps) {
   const t = useTranslations('RecipeCard')
   const { editor } = useEditMode()
+  const isMobile = useIsMobile()
   const { updateRecipe, createRecipe } = useRecipeMutations()
 
   const handleDuplicateRecipe = useCallback(async () => {
@@ -141,7 +144,13 @@ export function RecipeCardActions({
             <IconButton icon={<EllipsisVertical />} tooltip={t('moreOptions')} iconSize="small" />
           </DropdownMenuTrigger>
           {/* The menu is portaled, but React clicks still bubble to the card, which would toggle the selection back off */}
-          <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+          <DropdownMenuContent
+            align="end"
+            // The finger covers what's below the button on touch devices, so prefer opening upward
+            side={isMobile ? 'top' : 'bottom'}
+            onPointerDownOutside={swallowNextClick}
+            onClick={(e) => e.stopPropagation()}
+          >
             {onSelect && (
               <DropdownMenuItem onClick={onSelect}>
                 <CircleCheckBig className="mr-2 h-4 w-4" />
