@@ -62,6 +62,16 @@ export function SortableList({
   const inputRefs = useRef<{
     [key: string]: HTMLInputElement | HTMLTextAreaElement | null
   }>({})
+  // Item that just received the tail of a split line, so its caret can go to the start
+  const splitFocusId = useRef<string | null>(null)
+
+  useEffect(() => {
+    if (!splitFocusId.current) return
+    const el = inputRefs.current[splitFocusId.current]
+    splitFocusId.current = null
+    el?.focus()
+    el?.setSelectionRange(0, 0)
+  }, [internalItems])
 
   // Configure sensors for better drag detection
   const sensors = useSensors(
@@ -172,9 +182,16 @@ export function SortableList({
     // In multi-line lists Shift+Enter keeps the default line break
     if (e.key === 'Enter' && !(multiLine && e.shiftKey) && !e.nativeEvent.isComposing) {
       e.preventDefault()
+      // Split at the caret, dropping any selected text
+      const { value: current, selectionStart: start, selectionEnd: end } = e.currentTarget
+      const head = current.slice(0, start ?? current.length)
+      const tail = current.slice(end ?? current.length)
+      const newItem = { id: nanoid(), value: tail, autoFocus: true }
+      splitFocusId.current = newItem.id
       updateItems([
-        ...internalItems.slice(0, currentIndex + 1),
-        { id: nanoid(), value: '', autoFocus: true },
+        ...internalItems.slice(0, currentIndex),
+        { ...internalItems[currentIndex], value: head },
+        newItem,
         ...internalItems.slice(currentIndex + 1),
       ])
     }
