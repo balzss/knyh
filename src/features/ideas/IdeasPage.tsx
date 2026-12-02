@@ -73,7 +73,7 @@ export default function IdeasPage() {
     developIdea.mutate(idea.id, {
       onSuccess: (recipe) => {
         const state: FromIdeaState = { fromIdea: { idea, index } }
-        navigate(getRecipeEditUrl(recipe.id), { state })
+        navigate(getRecipeEditUrl(recipe.id), { state, viewTransition: true })
       },
       onError: () => myToast({ message: t('developFailed') }),
     })

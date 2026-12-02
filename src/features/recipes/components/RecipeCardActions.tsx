@@ -136,6 +136,7 @@ export function RecipeCardActions({ recipeData, archivedMode, onSelect }: Recipe
           tooltip={t('edit')}
           iconSize="small"
           href={getRecipeEditUrl(id)}
+          viewTransition
         />
       )}
       <ShareDialog

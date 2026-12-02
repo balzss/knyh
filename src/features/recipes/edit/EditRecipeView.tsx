@@ -126,9 +126,15 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
   }
 
   const goBack = useGoBack()
-  // An existing recipe closes to its view page, wherever the editor was opened from
-  const leavePage = () =>
-    recipeId ? navigate(getRecipeViewUrl(recipeId), { replace: true }) : goBack()
+  // An existing recipe closes to its view page, wherever the editor was opened from. When the view
+  // page opened the editor, that page is still the previous entry, so go back to it and the
+  // system back gesture and Close agree.
+  const openedFromView = (location.state as { fromView?: boolean } | null)?.fromView
+  const leavePage = () => {
+    if (!recipeId) return goBack()
+    if (openedFromView) return navigate(-1)
+    navigate(getRecipeViewUrl(recipeId), { replace: true })
+  }
 
   // A recipe made from an idea goes back to being an idea when closed. The server refuses once
   // the recipe has been saved with changes. Then it stays, and Close just leaves.

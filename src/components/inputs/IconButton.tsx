@@ -16,8 +16,12 @@ type IconButtonProps = ButtonProps & {
     | {
         href: string
         /** Replace the current history entry instead of adding one. */ replace?: boolean
+        /** Location state handed to the page the link opens. */
+        state?: unknown
+        /** Animates the navigation with a view transition. */
+        viewTransition?: boolean
       }
-    | { href?: never; replace?: never }
+    | { href?: never; replace?: never; state?: never; viewTransition?: never }
   )
 
 // Radix triggers (`asChild`) attach a ref to this component to anchor popovers, so it must forward it.
@@ -32,6 +36,8 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
     className = '',
     href,
     replace,
+    state,
+    viewTransition,
     ...rest
   },
   ref
@@ -67,7 +73,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
             asChild={!!href}
           >
             {href ? (
-              <Link to={href} replace={replace}>
+              <Link to={href} replace={replace} state={state} viewTransition={viewTransition}>
                 {icon}
               </Link>
             ) : (

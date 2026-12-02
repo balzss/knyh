@@ -253,7 +253,7 @@ export default function HomePage() {
               editor &&
               !searching && (
                 <Button asChild>
-                  <Link to="/r/new" className="inline-flex items-center gap-2">
+                  <Link to="/r/new" viewTransition className="inline-flex items-center gap-2">
                     <FilePlus /> {tNav('new-recipe-button')}
                   </Link>
                 </Button>

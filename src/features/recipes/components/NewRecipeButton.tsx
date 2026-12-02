@@ -18,7 +18,7 @@ export function NewRecipeButton() {
       className={`hidden font-bold sm:inline-flex ${loading ? 'pointer-events-none invisible' : ''}`}
       variant="secondary"
     >
-      <Link to="/r/new" aria-hidden={loading} tabIndex={loading ? -1 : undefined}>
+      <Link to="/r/new" viewTransition aria-hidden={loading} tabIndex={loading ? -1 : undefined}>
         <FilePlus />
         <span>{tNav('new-recipe-button')}</span>
       </Link>

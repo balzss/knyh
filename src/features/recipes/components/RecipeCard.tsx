@@ -126,6 +126,7 @@ export const RecipeCard = memo(function RecipeCard({
         ) : (
           <Link
             to={getRecipeViewUrl(id)}
+            viewTransition
             data-recipe-link
             className="flex flex-col gap-1 focus-visible:outline-none"
             onClick={(e) => {

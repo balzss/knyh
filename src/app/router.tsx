@@ -2,6 +2,7 @@ import {
   createBrowserRouter,
   Navigate,
   Outlet,
+  useLocation,
   ScrollRestoration,
   useParams,
 } from 'react-router-dom'
@@ -37,11 +38,16 @@ function LegacyRecipeRedirect({ suffix = '' }: { suffix?: string }) {
   return <Navigate to={`/r/${id}${suffix}`} replace />
 }
 
+// Tells globals.css which view transition animation to play for the page that is opening
+const pageKind = (pathname: string) =>
+  pathname === '/r/new' ? 'sheet' : pathname.startsWith('/r/') ? 'recipe' : 'list'
+
 function Root() {
+  const { pathname } = useLocation()
   return (
     <Providers>
       {/* SidebarProvider is a flex row; stack the page above the BottomNav spacer */}
-      <div className="flex w-full min-w-0 flex-col">
+      <div data-page={pageKind(pathname)} className="flex w-full min-w-0 flex-col">
         <Outlet />
         <BottomNav />
       </div>

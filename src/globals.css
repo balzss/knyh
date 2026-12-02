@@ -138,3 +138,42 @@ input[type=search] {
   appearance: none;
   -moz-appearance: none;
 }
+
+/* Opening a recipe page (links with viewTransition) on mobile follows Android's Material motion:
+   the new recipe slides up like a sheet, recipe pages rise a little while fading in. The old page
+   stays visible underneath, and the browser's default cross-fade is switched off. Desktop and
+   reduced motion get an instant swap. Going back is never animated. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
+  :root:has([data-page='recipe'])::view-transition-new(root) {
+    animation:
+      page-fade 150ms linear,
+      page-rise 300ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  :root:has([data-page='sheet'])::view-transition-new(root) {
+    animation: page-slide-up 350ms cubic-bezier(0.2, 0, 0, 1);
+  }
+}
+
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes page-rise {
+  from {
+    transform: translateY(2rem);
+  }
+}
+
+@keyframes page-slide-up {
+  from {
+    transform: translateY(100%);
+  }
+}

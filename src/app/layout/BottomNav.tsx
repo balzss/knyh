@@ -33,6 +33,7 @@ export function BottomNav() {
       label: t('new-recipe-button'),
       icon: <FilePlus />,
       isActive: false,
+      viewTransition: true,
     },
   ]
 
@@ -41,10 +42,11 @@ export function BottomNav() {
       {/* Same height as the nav below: 4rem, its 1px top border and the bottom safe area. */}
       <div aria-hidden className="h-[calc(4rem+1px+env(safe-area-inset-bottom))]" />
       <nav className="fixed bottom-0 left-0 z-50 grid h-16 w-full grid-cols-4 border-0 border-t bg-background pb-[env(safe-area-inset-bottom)] box-content">
-        {items.map(({ href, label, icon, isActive }) => (
+        {items.map(({ href, label, icon, isActive, viewTransition }) => (
           <Link
             key={href}
             to={href}
+            viewTransition={viewTransition}
             aria-current={isActive ? 'page' : undefined}
             className={`flex flex-col items-center justify-center gap-1 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-primary [&_svg]:h-5 [&_svg]:w-5 ${
               isActive ? 'font-bold text-primary' : 'text-muted-foreground'
