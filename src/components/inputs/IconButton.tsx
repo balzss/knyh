@@ -12,7 +12,13 @@ type IconButtonProps = ButtonProps & {
   isActive?: boolean
   /** Shows a small dot on the icon, e.g. to flag an active filter. */
   showDot?: boolean
-} & ({ href: string } | { href?: never })
+} & (
+    | {
+        href: string
+        /** Replace the current history entry instead of adding one. */ replace?: boolean
+      }
+    | { href?: never; replace?: never }
+  )
 
 // Radix triggers (`asChild`) attach a ref to this component to anchor popovers, so it must forward it.
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
@@ -25,6 +31,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
     showDot = false,
     className = '',
     href,
+    replace,
     ...rest
   },
   ref
@@ -60,7 +67,9 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
             asChild={!!href}
           >
             {href ? (
-              <Link to={href}>{icon}</Link>
+              <Link to={href} replace={replace}>
+                {icon}
+              </Link>
             ) : (
               <>
                 {icon}

@@ -1,7 +1,15 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { api } from '@/lib/api'
+import { useEffect } from 'react'
+import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { api, ApiError } from '@/lib/api'
 import { useEditMode } from '@/app/providers/EditModeProvider'
+import {
+  clearPendingShoppingList,
+  loadPendingShoppingList,
+  savePendingShoppingList,
+} from './pending-shopping-list'
 import type { ShoppingListItem } from '@shared/types'
+
+const MUTATION_KEY = ['shoppingList']
 
 /**
  * Hook to fetch shopping list items. The list is only readable in edit mode.
@@ -14,7 +22,9 @@ export const useShoppingList = () => {
     error,
   } = useQuery({
     queryKey: ['shoppingList'],
-    queryFn: () => api<ShoppingListItem[]>('/api/shopping-list'),
+    // A list the server hasn't confirmed yet is newer than anything it holds, so it wins
+    queryFn: async () =>
+      (await loadPendingShoppingList()) ?? api<ShoppingListItem[]>('/api/shopping-list'),
     enabled: editor,
     // Pick up changes made on another device while this one stays open
     refetchInterval: 5_000,
@@ -24,22 +34,58 @@ export const useShoppingList = () => {
 }
 
 /**
- * Hook for shopping list mutations
+ * Hook for shopping list mutations.
+ * Every save is kept on the device until the server confirms it, and is retried until it goes through.
  */
 export const useShoppingListMutations = () => {
   const queryClient = useQueryClient()
 
-  const updateShoppingList = useMutation({
+  const { mutate, isError } = useMutation({
+    mutationKey: MUTATION_KEY,
+    // Saves run one after another, so a retried old list can't land after a newer one
+    scope: { id: 'shoppingList' },
+    // Weak signal reports as online, so don't wait for the browser to say so
+    networkMode: 'always',
+    retry: (_count, error) => !(error instanceof ApiError && error.status < 500),
+    retryDelay: (count) => Math.min(1000 * 2 ** count, 30_000),
     mutationFn: (items: ShoppingListItem[]) =>
       api<{ message: string }>('/api/shopping-list', { method: 'PUT', json: items }),
-    onSuccess: (_data, variables) => {
+    onSuccess: async (_data, items) => {
+      // A newer list is waiting behind this one, so keep it and leave the cache alone
+      const pending = await loadPendingShoppingList()
+      if (JSON.stringify(pending) !== JSON.stringify(items)) return
+      await clearPendingShoppingList()
       // Set cache directly instead of refetching to avoid overwriting
       // local state with stale server data during active editing
-      queryClient.setQueryData(['shoppingList'], variables)
+      queryClient.setQueryData(['shoppingList'], items)
     },
   })
 
+  // Send what a closed app or a failed retry left behind
+  useEffect(() => {
+    const flush = async () => {
+      if (queryClient.isMutating({ mutationKey: MUTATION_KEY }) > 0) return
+      const pending = await loadPendingShoppingList()
+      if (pending) mutate(pending)
+    }
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void flush()
+    }
+    void flush()
+    window.addEventListener('online', flush)
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      window.removeEventListener('online', flush)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [queryClient, mutate])
+
+  const saving = useIsMutating({ mutationKey: MUTATION_KEY }) > 0
+
   return {
-    updateShoppingList,
+    saveShoppingList: (items: ShoppingListItem[]) =>
+      void savePendingShoppingList(items).then(() => mutate(items)),
+    /** True while a save hasn't reached the server, including after a failure that won't be retried. */
+    unsynced: saving || isError,
   }
 }

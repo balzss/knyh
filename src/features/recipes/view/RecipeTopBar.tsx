@@ -101,7 +101,12 @@ export function RecipeTopBar({ recipe, titleOffscreen, onBack, onOpenScale }: Re
       </span>
       <div className="flex gap-2 items-center">
         {editor && (
-          <IconButton icon={<Pen />} tooltip={t('editRecipe')} href={getRecipeEditUrl(recipe.id)} />
+          <IconButton
+            icon={<Pen />}
+            tooltip={t('editRecipe')}
+            href={getRecipeEditUrl(recipe.id)}
+            replace
+          />
         )}
         <ShareDialog
           title={recipe.title}

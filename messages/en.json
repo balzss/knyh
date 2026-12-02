@@ -224,7 +224,8 @@
     "clearList": "Clear list",
     "uncheckAll": "Uncheck all items",
     "removeChecked": "Remove checked items",
-    "clearChecked": "Clear"
+    "clearChecked": "Clear",
+    "notSynced": "Not synced yet"
   },
   "IdeasPage": {
     "title": "Ideas",

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useTranslations } from 'use-intl'
 import { motion, AnimatePresence } from 'motion/react'
-import { MoreVertical, Trash2, RotateCcw, CheckCheck } from 'lucide-react'
+import { MoreVertical, Trash2, RotateCcw, CheckCheck, CloudOff } from 'lucide-react'
 import { PageShell } from '@/app/layout/PageShell'
 import { PageLayout } from '@/components/layout/PageLayout'
 import { IconButton } from '@/components/inputs/IconButton'
@@ -22,7 +22,7 @@ export default function ShoppingListPage() {
   const t = useTranslations('ShoppingListPage')
   usePageTitle(t('title'))
   const { shoppingList, loading } = useShoppingList()
-  const { updateShoppingList } = useShoppingListMutations()
+  const { saveShoppingList, unsynced } = useShoppingListMutations()
 
   // Track unchecked and checked items separately
   const [uncheckedItems, setUncheckedItems] = useState<string[]>([])
@@ -53,11 +53,9 @@ export default function ShoppingListPage() {
         ...unchecked.map((text) => ({ text, checked: false })),
         ...checked.map((text) => ({ text, checked: true })),
       ]
-      updateShoppingList.mutateAsync(newShoppingList).catch((error) => {
-        console.error('Failed to update shopping list:', error)
-      })
+      saveShoppingList(newShoppingList)
     },
-    [updateShoppingList]
+    [saveShoppingList]
   )
 
   // Handle unchecked items change from SortableList (typing, reorder, add, remove)
@@ -146,7 +144,15 @@ export default function ShoppingListPage() {
       sidebarPath="/shopping-list"
       topBarContent={
         <div className="flex items-center gap-2 justify-between w-full">
-          <span className="mr-4 font-bold">{t('title')}</span>
+          <div className="flex items-center gap-3 mr-4">
+            <span className="font-bold">{t('title')}</span>
+            {unsynced && (
+              <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                <CloudOff className="h-4 w-4" />
+                {t('notSynced')}
+              </span>
+            )}
+          </div>
           {!loading && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

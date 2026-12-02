@@ -224,7 +224,8 @@
     "clearList": "Lista törlése",
     "uncheckAll": "Összes tétel kipálás megszüntetése",
     "removeChecked": "Kipipált tételek eltávolítása",
-    "clearChecked": "Törlés"
+    "clearChecked": "Törlés",
+    "notSynced": "Még nincs szinkronizálva"
   },
   "IdeasPage": {
     "title": "Ötletek",

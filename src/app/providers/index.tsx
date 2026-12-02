@@ -5,6 +5,7 @@ import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persi
 import { del, get, set } from 'idb-keyval'
 import { MotionConfig } from 'motion/react'
 import { clearRecipeDraft } from '@/features/recipes/lib/recipe-draft-cache'
+import { clearPendingShoppingList } from '@/features/shopping-list/pending-shopping-list'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { Toaster } from '@/components/ui/sonner'
 import { ApiError } from '@/lib/api'
@@ -44,7 +45,7 @@ const persister = createAsyncStoragePersister({
 // Drops the persisted cache so the next user on this device doesn't see it (call on sign-out).
 export const clearPersistedCache = () => {
   clearRecipeDraft()
-  return del(CACHE_KEY)
+  return Promise.all([del(CACHE_KEY), clearPendingShoppingList()])
 }
 
 export default function Providers({ children }: { children: ReactNode }) {
