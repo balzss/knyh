@@ -31,10 +31,18 @@ type RawViewProps = {
   /** Content carried over from form mode */
   draft?: RecipeDraft | null
   draftGetter?: MutableRefObject<DraftGetter | null>
+  /** Called after the markdown changed, once `draftGetter` reflects it */
+  onContentChange?: () => void
   onSaveActionChange?: (action: SaveAction | null) => void
 }
 
-export function RawView({ initialRecipe, draft, draftGetter, onSaveActionChange }: RawViewProps) {
+export function RawView({
+  initialRecipe,
+  draft,
+  draftGetter,
+  onContentChange,
+  onSaveActionChange,
+}: RawViewProps) {
   const t = useTranslations('RawView')
   const tForm = useTranslations('FormView') // reuse success messages
   const navigate = useNavigate()
@@ -70,6 +78,10 @@ export function RawView({ initialRecipe, draft, draftGetter, onSaveActionChange 
       draftGetter.current = null
     }
   }, [draftGetter, code, parsed, base])
+
+  useEffect(() => {
+    onContentChange?.()
+  }, [code, onContentChange])
 
   const isValid = parsed.length > 0 && parsed.every((r) => r.title)
   const isSaving = createRecipe.isPending || updateRecipe.isPending

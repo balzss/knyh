@@ -25,8 +25,35 @@ export function saveRecipeDraft(draft: RecipeDraft) {
   }
 }
 
+const WRITE_DELAY_MS = 500
+let pendingWrite: { draft: RecipeDraft | null } | null = null
+let writeTimer: ReturnType<typeof setTimeout> | undefined
+
+/**
+ * Keeps the draft after the user pauses typing. `null` means there is nothing to keep, so the
+ * stored draft goes away.
+ */
+export function scheduleRecipeDraft(draft: RecipeDraft | null) {
+  pendingWrite = { draft }
+  clearTimeout(writeTimer)
+  writeTimer = setTimeout(flushRecipeDraft, WRITE_DELAY_MS)
+}
+
+/** Writes a waiting draft now. Call when the page is hidden or left, so the last edits survive. */
+export function flushRecipeDraft() {
+  clearTimeout(writeTimer)
+  const write = pendingWrite
+  pendingWrite = null
+  if (!write) return
+  if (write.draft) saveRecipeDraft(write.draft)
+  else clearRecipeDraft()
+}
+
 /** Call after saving, on discard, and on sign-out so the next visitor doesn't see it. */
 export function clearRecipeDraft() {
+  // A write still waiting would bring the draft back
+  clearTimeout(writeTimer)
+  pendingWrite = null
   try {
     localStorage.removeItem(STORAGE_KEY)
   } catch {

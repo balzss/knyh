@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslations } from 'use-intl'
 import { Ellipsis, Save, TextCursorInput, FileText } from 'lucide-react'
@@ -22,7 +22,6 @@ import { RawView } from './RawView'
 import type { DraftGetter, SaveAction } from './use-save-action'
 import { useRecipes } from '@/features/recipes/hooks/use-recipes'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
-import { useNavigationGuard } from '@/app/providers/NavigationGuardProvider'
 import { useGoBack } from '@/hooks/use-go-back'
 import { getRecipeViewUrl } from '@/lib/urls'
 import { useIdeaMutations } from '@/features/ideas/use-ideas'
@@ -31,8 +30,9 @@ import type { FromIdeaState, RecipeDraft } from '@shared/types'
 import { usePageTitle } from '@/hooks/use-page-title'
 import {
   clearRecipeDraft,
+  flushRecipeDraft,
   loadRecipeDraft,
-  saveRecipeDraft,
+  scheduleRecipeDraft,
 } from '@/features/recipes/lib/recipe-draft-cache'
 
 /**
@@ -44,6 +44,18 @@ const MODES = [
   { value: 'form', icon: TextCursorInput, labelKey: 'formMode' },
   { value: 'raw', icon: FileText, labelKey: 'markdownMode' },
 ] as const
+
+/** A form the user emptied again has nothing worth keeping. */
+const hasContent = (draft: RecipeDraft) =>
+  Boolean(
+    draft.title.trim() ||
+      draft.ingredients.length ||
+      draft.instructions.length ||
+      draft.notes.length ||
+      draft.tags.length ||
+      draft.totalTime ||
+      draft.yield
+  )
 
 type NewRecipeViewProps = {
   recipeId?: string
@@ -60,7 +72,6 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
   const draftGetter = useRef<DraftGetter | null>(null)
   const [saveAction, setSaveAction] = useState<SaveAction | null>(null)
   const { confirm } = useConfirmDialog()
-  const { setNavigationGuard } = useNavigationGuard()
 
   const t = useTranslations('EditRecipeView')
   const tIdeas = useTranslations('IdeasPage')
@@ -79,32 +90,35 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
   usePageTitle(recipeToEdit ? `${t('editRecipe')}: ${recipeToEdit.title}` : t('newRecipe'))
   const inNewRecipeMode = !recipeId // if there is no recipe id, this is a new recipe
 
-  // Tell the user when the page opened with a draft kept on this device
-  useEffect(() => {
-    if (inNewRecipeMode && draft) myToast({ message: t('draftRestored') })
-    // The restore notice only matters for the draft the page opened with
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  // A new recipe is kept as a draft on this device while it is edited, so closing the page, going
+  // back or the browser killing the tab never loses it. The draft opened with is not overwritten
+  // by the empty form it is applied to, so nothing empty is stored until it has shown up.
+  const awaitingRestore = useRef(draft !== null)
+  const handleContentChange = useCallback(() => {
+    if (!inNewRecipeMode) return
+    const current = draftGetter.current?.()
+    // Markdown that isn't a single recipe yet can't be kept. The last draft stays.
+    if (current === undefined) return
+    const draftToKeep = current && hasContent(current) ? current : null
+    if (draftToKeep) awaitingRestore.current = false
+    else if (awaitingRestore.current) return
+    scheduleRecipeDraft(draftToKeep)
   }, [inNewRecipeMode])
 
-  // Leaving a new recipe with content asks whether to keep it as a draft to continue later.
-  // Markdown that isn't a single recipe yet (undefined) can't be kept.
+  // Writes a draft that is still waiting when the page is hidden or the editor closes
   useEffect(() => {
     if (!inNewRecipeMode) return
-    setNavigationGuard({
-      shouldBlock: () => draftGetter.current?.() !== null,
-      onLeave: () => {
-        const current = draftGetter.current?.()
-        if (current) saveRecipeDraft(current)
-      },
-      message: {
-        title: t('saveDraftTitle'),
-        description: t('saveDraftDescription'),
-        confirmText: t('saveDraft'),
-        cancelText: t('keepEditing'),
-      },
-    })
-    return () => setNavigationGuard(null)
-  }, [inNewRecipeMode, mode, setNavigationGuard, t])
+    const flushWhenHidden = () => {
+      if (document.visibilityState === 'hidden') flushRecipeDraft()
+    }
+    document.addEventListener('visibilitychange', flushWhenHidden)
+    window.addEventListener('pagehide', flushRecipeDraft)
+    return () => {
+      document.removeEventListener('visibilitychange', flushWhenHidden)
+      window.removeEventListener('pagehide', flushRecipeDraft)
+      flushRecipeDraft()
+    }
+  }, [inNewRecipeMode])
 
   const handleSwitchMode = async (target: 'form' | 'raw') => {
     if (target === mode) return
@@ -138,7 +152,26 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
 
   // A recipe made from an idea goes back to being an idea when closed. The server refuses once
   // the recipe has been saved with changes. Then it stays, and Close just leaves.
-  const handleClosePage = () => {
+  const handleClosePage = async () => {
+    // The draft is already kept as it is edited, so closing only asks about throwing it away.
+    // Dismissing the dialog counts as Keep, so nothing is lost by accident.
+    if (inNewRecipeMode) {
+      const current = draftGetter.current?.()
+      if (current === undefined || (current && hasContent(current))) {
+        const discard = await confirm({
+          title: t('keepDraftTitle'),
+          description: t('keepDraftDescription'),
+          confirmText: t('discard'),
+          cancelText: t('keepDraft'),
+          destructive: true,
+        })
+        if (discard) {
+          awaitingRestore.current = false
+          clearRecipeDraft()
+        }
+      }
+      return leavePage()
+    }
     if (!fromIdea || !recipeId) return leavePage()
     if (restoreIdea.isPending) return
     restoreIdea.mutate(
@@ -206,7 +239,10 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={() => {
-                  if (inNewRecipeMode) clearRecipeDraft()
+                  if (inNewRecipeMode) {
+                    awaitingRestore.current = false
+                    clearRecipeDraft()
+                  }
                   setFormResetTrigger((n) => n + 1)
                 }}
               >
@@ -224,6 +260,7 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
               initialRecipe={recipeToEdit}
               draft={draft}
               draftGetter={draftGetter}
+              onContentChange={handleContentChange}
               onSaveActionChange={setSaveAction}
             />
           ) : (
@@ -232,6 +269,7 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
               resetTrigger={formResetTrigger}
               draft={draft}
               draftGetter={draftGetter}
+              onContentChange={handleContentChange}
               onSaveActionChange={setSaveAction}
             />
           )}

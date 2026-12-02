@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useEffect, type MutableRefObject } from 'react'
 import { useTranslations } from 'use-intl'
-import { useForm, Controller, type SubmitHandler } from 'react-hook-form'
+import { useForm, useWatch, Controller, type SubmitHandler } from 'react-hook-form'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import {
@@ -37,6 +37,8 @@ type FormViewProps = {
   /** Content carried over from markdown mode */
   draft?: RecipeDraft | null
   draftGetter?: MutableRefObject<DraftGetter | null>
+  /** Called after the form changed, once `draftGetter` reflects it */
+  onContentChange?: () => void
   onSaveActionChange?: (action: SaveAction | null) => void
 }
 
@@ -45,6 +47,7 @@ export function FormView({
   resetTrigger,
   draft,
   draftGetter,
+  onContentChange,
   onSaveActionChange,
 }: FormViewProps) {
   const t = useTranslations('FormView')
@@ -102,8 +105,13 @@ export function FormView({
     }
   }, [draftGetter, getValues, isDirty])
 
-  // Block navigation when there are unsaved changes. A new recipe is guarded by the parent,
-  // which offers to keep it as a draft.
+  const values = useWatch({ control })
+  useEffect(() => {
+    onContentChange?.()
+  }, [values, isDirty, onContentChange])
+
+  // Block navigation when there are unsaved changes. A new recipe is not blocked: the parent
+  // keeps it as a draft while it is edited.
   useFormNavigationGuard({
     isDirty: isDirty && !!initialRecipe,
     message: {
