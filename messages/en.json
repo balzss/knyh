@@ -113,6 +113,7 @@
     "draftRestored": "Restored your unsaved draft",
     "clearRecipe": "Clear",
     "resetChanges": "Reset changes",
+    "back": "Back",
     "close": "Close",
     "cannotConvertTitle": "Discard the markdown?",
     "cannotConvertDescription": "The markdown is not a single complete recipe, so it cannot be shown in the form. Switching will discard it.",
@@ -264,6 +265,7 @@
     "totalTime": "Total time:"
   },
   "TopBar": {
+    "back": "Back",
     "close": "Close",
     "searchRecipes": "Search recipes",
     "selectedItems": "selected",
@@ -308,6 +310,7 @@
     "clearInput": "Clear input field"
   },
   "Ui": {
+    "back": "Back",
     "close": "Close",
     "sidebar": "Sidebar",
     "toggleSidebar": "Toggle sidebar"

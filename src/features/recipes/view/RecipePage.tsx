@@ -4,11 +4,11 @@ import { useLocale, useTranslations } from 'use-intl'
 import { PageShell } from '@/app/layout/PageShell'
 import { PageLayout } from '@/components/layout/PageLayout'
 import { Loader } from '@/components/layout/Loader'
-import { CloseButton } from '@/components/layout/CloseButton'
+import { BackButton } from '@/components/layout/BackButton'
 import { RelativeTime } from '@/components/feedback/RelativeTime'
 import { useRecipes } from '@/features/recipes/hooks/use-recipes'
 import { useEditMode } from '@/app/providers/EditModeProvider'
-import { useClosePage } from '@/hooks/use-close-page'
+import { useGoBack } from '@/hooks/use-go-back'
 import { InstructionList } from './InstructionList'
 import { IngredientList } from './IngredientList'
 import { LinkifiedText } from './LinkifiedText'
@@ -30,7 +30,7 @@ export default function RecipePage({ recipeId }: RecipePageProps) {
   const [titleEl, setTitleEl] = useState<HTMLHeadingElement | null>(null)
   const [titleOffscreen, setTitleOffscreen] = useState(false)
 
-  const handleClosePage = useClosePage()
+  const handleGoBack = useGoBack()
   const t = useTranslations('RecipeView')
   const separator = useLocale() === 'hu' ? ',' : '.'
 
@@ -53,7 +53,7 @@ export default function RecipePage({ recipeId }: RecipePageProps) {
 
   if (loading) {
     return (
-      <PageShell hideSidebarToggleMobile topBarContent={<CloseButton onClick={handleClosePage} />}>
+      <PageShell hideSidebarToggleMobile topBarContent={<BackButton onClick={handleGoBack} />}>
         <PageLayout>
           <Loader />
         </PageLayout>
@@ -67,7 +67,7 @@ export default function RecipePage({ recipeId }: RecipePageProps) {
         hideSidebarToggleMobile
         topBarContent={
           <div className="flex items-center gap-2">
-            <CloseButton onClick={handleClosePage} />
+            <BackButton onClick={handleGoBack} />
           </div>
         }
       >
@@ -94,7 +94,7 @@ export default function RecipePage({ recipeId }: RecipePageProps) {
         <RecipeTopBar
           recipe={recipe}
           titleOffscreen={titleOffscreen}
-          onClose={handleClosePage}
+          onBack={handleGoBack}
           onOpenScale={() => setScaleOpen(true)}
         />
       }

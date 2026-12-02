@@ -1,8 +1,8 @@
 import { useCallback } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
-/** Closes a detail page: back when the app has history to go back to, else home. */
-export function useClosePage() {
+/** Goes back from a detail page: back when the app has history to go back to, else home. */
+export function useGoBack() {
   const navigate = useNavigate()
   const { key } = useLocation()
 

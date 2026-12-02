@@ -17,7 +17,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { IconButton } from '@/components/inputs/IconButton'
-import { CloseButton } from '@/components/layout/CloseButton'
+import { BackButton } from '@/components/layout/BackButton'
 import { myToast } from '@/components/feedback/toast'
 import { ShareDialog } from '@/features/recipes/components/ShareDialog'
 import { useRecipeMutations } from '@/features/recipes/hooks/use-recipe-mutations'
@@ -30,11 +30,11 @@ type RecipeTopBarProps = {
   recipe: Recipe
   /** Whether the recipe title has scrolled under the top bar, which shows it here instead */
   titleOffscreen: boolean
-  onClose: () => void
+  onBack: () => void
   onOpenScale: () => void
 }
 
-export function RecipeTopBar({ recipe, titleOffscreen, onClose, onOpenScale }: RecipeTopBarProps) {
+export function RecipeTopBar({ recipe, titleOffscreen, onBack, onOpenScale }: RecipeTopBarProps) {
   const t = useTranslations('RecipeView')
   const navigate = useNavigate()
   const { editor } = useEditMode()
@@ -92,7 +92,7 @@ export function RecipeTopBar({ recipe, titleOffscreen, onClose, onOpenScale }: R
 
   return (
     <div className="flex items-center gap-2">
-      <CloseButton onClick={onClose} />
+      <BackButton onClick={onBack} />
       <span
         className={`mr-auto font-bold truncate transition-opacity duration-150 ${titleOffscreen ? 'opacity-100' : 'opacity-0'}`}
         aria-hidden={!titleOffscreen}
