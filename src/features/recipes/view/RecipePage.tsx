@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { BookOpenText, FileQuestion } from 'lucide-react'
 import { useLocale, useTranslations } from 'use-intl'
 import { PageShell } from '@/app/layout/PageShell'
 import { PageLayout } from '@/components/layout/PageLayout'
 import { Loader } from '@/components/layout/Loader'
+import { EmptyState } from '@/components/layout/EmptyState'
+import { Button } from '@/components/ui/button'
 import { BackButton } from '@/components/layout/BackButton'
 import { RelativeTime } from '@/components/feedback/RelativeTime'
 import { useRecipes } from '@/features/recipes/hooks/use-recipes'
@@ -72,16 +75,18 @@ export default function RecipePage({ recipeId }: RecipePageProps) {
         }
       >
         <PageLayout>
-          <div className="flex flex-col items-center justify-center py-12">
-            <h1 className="font-bold text-2xl mb-4">{t('recipeNotFound')}</h1>
-            <p className="text-muted-foreground mb-6">{t('recipeNotFoundDesc')}</p>
-            <Link
-              to="/"
-              className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90"
-            >
-              {t('backToHome')}
-            </Link>
-          </div>
+          <EmptyState
+            icon={FileQuestion}
+            title={t('recipeNotFound')}
+            description={t('recipeNotFoundDesc')}
+            action={
+              <Button asChild>
+                <Link to="/" className="inline-flex items-center gap-2">
+                  <BookOpenText /> {t('backToHome')}
+                </Link>
+              </Button>
+            }
+          />
         </PageLayout>
       </PageShell>
     )
