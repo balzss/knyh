@@ -44,6 +44,11 @@ worker/db/       D1 queries, one file per entity. index.ts lists what api.ts can
 - `components/ui/` is shadcn output. Leave its style and file names as generated.
 - Tests sit next to the code in a `__tests__` folder. Worker tests are in `test/worker/`.
 
+## Comments and commits
+
+- Comments describe the code as it is now: what it does and why. Don't write history in them ("used to", "no longer", "moved from"). That belongs in the commit message.
+- Commit messages are a single lowercase line, `type: summary`, with no body. The types in use are `feat`, `fix`, `refactor` and `docs`.
+
 ## Checks before finishing
 
 `npm run typecheck && npm run lint && npm test && npm run build`

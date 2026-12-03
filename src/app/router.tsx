@@ -32,7 +32,7 @@ if (typeof window !== 'undefined') {
   window.addEventListener('load', () => idle(preloadPages), { once: true })
 }
 
-// Old /recipes/... links were shared before the move to /r/...
+// Sends /recipes/<id> links to the /r/<id> recipe page.
 function LegacyRecipeRedirect({ suffix = '' }: { suffix?: string }) {
   const { id } = useParams()
   return <Navigate to={`/r/${id}${suffix}`} replace />
