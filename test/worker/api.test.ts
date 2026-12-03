@@ -475,6 +475,35 @@ describe('single recipe', () => {
     expect(text).not.toContain('secret')
   })
 
+  it('serves the same data on the /r/ page link with .md and .json suffixes', async () => {
+    const created = await createRecipe({ notes: ['secret'] })
+    const markdown = await call(`/r/${created.id}.md`)
+    expect(markdown.headers.get('Content-Type')).toContain('text/markdown')
+    expect(await markdown.text()).toContain('# Pancakes')
+    const json = (await (await call(`/r/${created.id}.json`)).json()) as Recipe
+    expect(json.id).toBe(created.id)
+    expect(json.notes).toEqual([])
+    expect((await call(`/r/nope.json`)).status).toBe(404)
+  })
+
+  it('serves readable text without frontmatter or notes on .txt', async () => {
+    const created = await createRecipe({
+      notes: ['secret'],
+      totalTime: '0:30',
+      yield: '4 servings',
+    })
+    for (const path of [`/api/recipes/${created.id}.txt`, `/r/${created.id}.txt`]) {
+      const response = await asEditor(path)
+      expect(response.headers.get('Content-Type')).toContain('text/plain')
+      const text = await response.text()
+      expect(text).toContain('# Pancakes\n4 servings · 30 mins')
+      expect(text).toContain('## Ingredients')
+      expect(text).not.toContain('---')
+      expect(text).not.toContain('secret')
+    }
+    expect((await call('/r/nope.txt')).status).toBe(404)
+  })
+
   it('hides archived recipes from visitors but not the editor', async () => {
     const created = await createRecipe({ archived: true })
     expect((await call(`/api/recipes/${created.id}`)).status).toBe(404)

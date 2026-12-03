@@ -208,10 +208,18 @@
     "reset": "Reset to ×1"
   },
   "ShareDialog": {
-    "title": "Share recipe",
+    "title": "Share: {title}",
     "urlCopied": "URL copied to clipboard",
     "copy": "Copy URL",
-    "shareViaDevice": "Share via device"
+    "shareViaDevice": "Share via device",
+    "format": "Share as",
+    "format_page": "Page link",
+    "format_txt": "Text link (.txt)",
+    "format_markdown": "Markdown link (.md)",
+    "format_json": "JSON link (.json)",
+    "format_text": "Text",
+    "textCopied": "Text copied to clipboard",
+    "copyText": "Copy text"
   },
   "ShoppingListPage": {
     "title": "Shopping list",

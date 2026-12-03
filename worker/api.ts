@@ -1,4 +1,4 @@
-import { Hono } from 'hono'
+import { Hono, type Context } from 'hono'
 import { z, ZodError } from 'zod'
 import { isEditor, requireEditor, sameOriginWrites } from './auth'
 import type { Env } from './env'
@@ -16,6 +16,10 @@ import {
   normalizeIngredients,
 } from '../shared/ingredients'
 import { recipeToMarkdown } from '../shared/recipe-markdown'
+import { recipeToText } from '../shared/recipe-text'
+import { formatTotalTime } from '../shared/time'
+import { getConfig } from './db/config'
+import { MESSAGES } from './messages'
 import { MAX_TAG_NAME_LENGTH, normalizeTagName } from '../shared/tag-name'
 
 const groupSchema = z.object({
@@ -128,19 +132,31 @@ api.get('/recipes', async (c) => {
   return c.json(await db.listRecipes(c.env.DB, wantsArchived))
 })
 
-// One recipe as JSON, or as markdown when the id ends in .md. Archived recipes and notes are
-// private, so visitors get a 404 for archived ones and no notes.
-api.get('/recipes/:id', async (c) => {
-  const param = c.req.param('id')
-  const asMarkdown = param.endsWith('.md')
-  const recipe = await db.getRecipe(c.env.DB, asMarkdown ? param.slice(0, -3) : param)
+// One recipe as JSON, or as markdown when the id ends in .md (frontmatter included, for tools).
+// A .txt suffix gives the readable text meant for sharing, in the site language, and a .json
+// suffix is accepted too, so the same suffixes work on the shared /r/ page link. Archived recipes
+// and notes are private, so visitors get a 404 for archived ones and no notes. The text has none.
+export async function serveRecipe(c: Context<{ Bindings: Env }>, param: string) {
+  const suffix = /\.(md|txt|json)$/.exec(param)?.[1]
+  const id = suffix ? param.slice(0, -(suffix.length + 1)) : param
+  const recipe = await db.getRecipe(c.env.DB, id)
   const editor = await isEditor(c.env, c.req.raw)
   if (!recipe || (recipe.archived && !editor)) return c.json({ message: 'Recipe not found' }, 404)
 
+  if (suffix === 'txt') {
+    const { language } = await getConfig(c.env.DB)
+    const messages = MESSAGES[language === 'hu' ? 'hu' : 'en']
+    const time = formatTotalTime(recipe.totalTime, messages.Time)
+    const text = recipeToText(recipe, messages.RecipeView, time)
+    return c.text(text, 200, { 'Content-Type': 'text/plain; charset=utf-8' })
+  }
+
   const visible = editor ? recipe : { ...recipe, notes: [] }
-  if (!asMarkdown) return c.json(visible)
+  if (suffix !== 'md') return c.json(visible)
   return c.text(recipeToMarkdown(visible), 200, { 'Content-Type': 'text/markdown; charset=utf-8' })
-})
+}
+
+api.get('/recipes/:id', (c) => serveRecipe(c, c.req.param('id')))
 
 api.post('/recipes', async (c) => {
   const body = await c.req.json()

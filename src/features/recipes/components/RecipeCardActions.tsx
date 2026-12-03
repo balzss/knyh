@@ -41,7 +41,7 @@ export function RecipeCardActions({ recipeData, archivedMode, onSelect }: Recipe
   const isMobile = useIsMobile()
   const createRecipe = useCreateRecipe()
   const updateRecipes = useUpdateRecipes()
-  const { id, title, status } = recipeData
+  const { id, status } = recipeData
   const inDevelopment = status === 'development'
 
   const showError = (error: unknown) =>
@@ -140,7 +140,7 @@ export function RecipeCardActions({ recipeData, archivedMode, onSelect }: Recipe
         />
       )}
       <ShareDialog
-        title={title}
+        recipe={recipeData}
         trigger={<IconButton icon={<Share2 />} tooltip={t('share')} iconSize="small" />}
         recipeUrl={recipeUrl}
       />

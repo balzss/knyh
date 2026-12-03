@@ -208,10 +208,18 @@
     "reset": "Vissza ×1-re"
   },
   "ShareDialog": {
-    "title": "Recept megosztása",
+    "title": "Megosztás: {title}",
     "urlCopied": "Az URL a vágólapra másolva",
     "copy": "URL másolása",
-    "shareViaDevice": "Megosztás az eszközön"
+    "shareViaDevice": "Megosztás az eszközön",
+    "format": "Megosztás mint",
+    "format_page": "Oldal linkje",
+    "format_txt": "Szöveg linkje (.txt)",
+    "format_markdown": "Markdown link (.md)",
+    "format_json": "JSON link (.json)",
+    "format_text": "Szöveg",
+    "textCopied": "A szöveg a vágólapra másolva",
+    "copyText": "Szöveg másolása"
   },
   "ShoppingListPage": {
     "title": "Bevásárló lista",

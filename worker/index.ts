@@ -1,13 +1,10 @@
 import { Hono } from 'hono'
-import { api } from './api'
+import { api, serveRecipe } from './api'
 import type { Env } from './env'
 import { getConfig } from './db/config'
 import { getRecipe } from './db/recipes'
 import { renderCard } from './og'
-import en from '../messages/en.json'
-import hu from '../messages/hu.json'
-
-const MESSAGES = { en, hu }
+import { MESSAGES } from './messages'
 
 const app = new Hono<{ Bindings: Env }>()
 
@@ -37,6 +34,10 @@ app.get('/r/:id/og.png', async (c) => {
 })
 
 app.get('/r/:id', async (c) => {
+  // /r/<id>.txt, .md and .json return the recipe behind the page, so the share link can switch format.
+  const param = c.req.param('id')
+  if (/\.(md|txt|json)$/.test(param)) return serveRecipe(c, param)
+
   const page = await c.env.ASSETS.fetch(new URL('/', c.req.url))
   const recipe = await getRecipe(c.env.DB, c.req.param('id'))
   if (!recipe || recipe.archived) return page

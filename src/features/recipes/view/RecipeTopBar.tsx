@@ -110,7 +110,7 @@ export function RecipeTopBar({ recipe, titleOffscreen, onBack, onOpenScale }: Re
           />
         )}
         <ShareDialog
-          title={recipe.title}
+          recipe={recipe}
           trigger={<IconButton icon={<Share2 />} tooltip={t('shareRecipe')} />}
           recipeUrl={window.location.href}
         />
