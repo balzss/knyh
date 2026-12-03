@@ -23,6 +23,8 @@
         "caughtErrorsIgnorePattern": "^_"
       }
     ],
+    // These four are React Compiler rules. The app doesn't use the compiler, and the code they
+    // flag (latest-value refs, getter refs, syncing props into state) is deliberate.
     "react/immutability": "off",
     "react/refs": "off",
     "react/set-state-in-effect": "off",
