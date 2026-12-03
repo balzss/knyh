@@ -39,8 +39,7 @@ function LegacyRecipeRedirect({ suffix = '' }: { suffix?: string }) {
 }
 
 // Tells globals.css which view transition animation to play for the page that is opening
-const pageKind = (pathname: string) =>
-  pathname === '/r/new' ? 'sheet' : pathname.startsWith('/r/') ? 'recipe' : 'list'
+const pageKind = (pathname: string) => (pathname.startsWith('/r/') ? 'recipe' : 'list')
 
 function Root() {
   const { pathname } = useLocation()
