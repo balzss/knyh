@@ -1,6 +1,6 @@
-npm run lint &
+npm run --silent lint &
 lint=$!
-npm run typecheck &
+npm run --silent typecheck &
 typecheck=$!
 wait $lint
 lint_status=$?
