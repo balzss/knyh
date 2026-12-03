@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { asEditor, call } from './helpers'
+import app from '../../worker'
+import { asEditor, call, testEnv } from './helpers'
 
 type Tag = { id: string; displayName: string }
 type Recipe = {
@@ -502,6 +503,20 @@ describe('single recipe', () => {
       expect(text).not.toContain('secret')
     }
     expect((await call('/r/nope.txt')).status).toBe(404)
+  })
+
+  it('puts the recipe into the page for crawlers that do not run scripts', async () => {
+    const created = await createRecipe({ title: 'Soup <b>', notes: ['secret'] })
+    const shell =
+      '<!doctype html><html><head><title>KONYHA</title></head><body><div id="root"></div></body></html>'
+    const env = { ...testEnv, ASSETS: { fetch: async () => new Response(shell) } }
+    const response = await app.request(`https://knyh.test/r/${created.id}`, {}, env as never)
+    const html = await response.text()
+    expect(html).toContain('<h1>Soup &lt;b&gt;</h1>')
+    expect(html).toContain('<li>flour</li>')
+    expect(html).toContain('"@type":"Recipe"')
+    expect(html).toContain(`href="https://knyh.test/r/${created.id}.txt"`)
+    expect(html).not.toContain('secret')
   })
 
   it('hides archived recipes from visitors but not the editor', async () => {

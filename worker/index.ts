@@ -4,6 +4,8 @@ import type { Env } from './env'
 import { getConfig } from './db/config'
 import { getRecipe } from './db/recipes'
 import { renderCard } from './og'
+import { recipeToHtml, recipeToJsonLd, escapeHtml } from './recipe-html'
+import { formatTotalTime } from '../shared/time'
 import { MESSAGES } from './messages'
 
 const app = new Hono<{ Bindings: Env }>()
@@ -44,7 +46,8 @@ app.get('/r/:id', async (c) => {
 
   // The site language is stored in the config, so crawlers get it too.
   const { language } = await getConfig(c.env.DB)
-  const template = (language === 'hu' ? MESSAGES.hu : MESSAGES.en).RecipeView.shareTitle
+  const messages = language === 'hu' ? MESSAGES.hu : MESSAGES.en
+  const template = messages.RecipeView.shareTitle
   const title = template.replace('{title}', recipe.title)
   const tags = [
     ['og:type', 'article'],
@@ -58,17 +61,28 @@ app.get('/r/:id', async (c) => {
     ['og:image:height', '630'],
     ['twitter:card', 'summary_large_image'],
   ]
+  const pageUrl = new URL(`/r/${recipe.id}`, c.req.url).href
+  const alternates = [
+    ['text/plain', '.txt'],
+    ['text/markdown', '.md'],
+    ['application/json', '.json'],
+  ]
+  const head =
+    tags.map(([k, v]) => `<meta property="${k}" content="${escapeHtml(v)}" />`).join('') +
+    alternates
+      .map(([type, ext]) => `<link rel="alternate" type="${type}" href="${pageUrl}${ext}" />`)
+      .join('') +
+    `<script type="application/ld+json">${recipeToJsonLd(recipe, pageUrl)}</script>`
+  const body = recipeToHtml(
+    recipe,
+    messages.RecipeView,
+    formatTotalTime(recipe.totalTime, messages.Time)
+  )
   const html = new HTMLRewriter()
     .on('title', { element: (el) => void el.setInnerContent(title) })
     .on('meta[name="description"]', { element: (el) => void el.remove() })
-    .on('head', {
-      element: (el) => {
-        const markup = tags
-          .map(([k, v]) => `<meta property="${k}" content="${escapeAttr(v)}" />`)
-          .join('')
-        el.append(markup, { html: true })
-      },
-    })
+    .on('head', { element: (el) => void el.append(head, { html: true }) })
+    .on('#root', { element: (el) => void el.setInnerContent(body, { html: true }) })
     .transform(page)
   return new Response(html.body, { headers: page.headers })
 })
@@ -76,11 +90,3 @@ app.get('/r/:id', async (c) => {
 app.notFound((c) => c.json({ message: 'Not found' }, 404))
 
 export default app
-
-function escapeAttr(value: string) {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-}
