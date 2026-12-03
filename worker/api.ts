@@ -27,24 +27,27 @@ const groupSchema = z.object({
   items: z.array(z.string().max(MAX_INGREDIENT_LENGTH)),
 })
 
-const recipeSchema = z.object({
+const recipeShape = {
   title: z.string().trim().min(1).max(500),
-  ingredients: z
-    .array(groupSchema)
-    .max(MAX_INGREDIENT_GROUPS)
-    .transform(normalizeIngredients)
-    .default([]),
-  instructions: z.array(z.string()).default([]),
+  ingredients: z.array(groupSchema).max(MAX_INGREDIENT_GROUPS).transform(normalizeIngredients),
+  instructions: z.array(z.string()),
   // Optional with no default, so a save that leaves it out keeps what is stored
   notes: z.array(z.string()).optional(),
-  tags: z.array(z.object({ id: z.string() })).default([]),
+  tags: z.array(z.object({ id: z.string() })),
   totalTime: z.string().nullable().optional(),
   yield: z.string().nullable().optional(),
   archived: z.boolean().optional(),
   status: z.enum(RECIPE_STATUSES).optional(),
-})
+}
 
-const recipePatchSchema = recipeSchema.partial()
+const recipeSchema = z.object({
+  ...recipeShape,
+  ingredients: recipeShape.ingredients.default([]),
+  instructions: recipeShape.instructions.default([]),
+  tags: recipeShape.tags.default([]),
+})
+// No defaults here: zod fills them in even under partial(), which would wipe whatever a patch leaves out
+const recipePatchSchema = z.object(recipeShape).partial()
 const bulkPatchSchema = z.object({ ids: z.array(z.string()).min(1), data: recipePatchSchema })
 const tagNameSchema = z.object({
   displayName: z

@@ -12,6 +12,7 @@ type Recipe = {
   totalTime: string | null
   notes: string[]
   ingredients: Array<{ label: string; items: string[] }>
+  instructions: string[]
   updatedAt: string
 }
 
@@ -67,6 +68,21 @@ describe('recipes', () => {
     const [recipe] = (await patched.json()) as Recipe[]
     expect(recipe.status).toBe('ready')
     expect(recipe.updatedAt).toBe(created.updatedAt)
+  })
+
+  it('keeps ingredients, instructions and tags when a patch leaves them out', async () => {
+    const tag = await createTag('patch-kept')
+    const created = await createRecipe({ tags: [{ id: tag.id }] })
+
+    const patched = await asEditor('/api/recipes', {
+      method: 'PATCH',
+      json: { ids: [created.id], data: { archived: true } },
+    })
+    const [recipe] = (await patched.json()) as Recipe[]
+    expect(recipe.archived).toBe(true)
+    expect(recipe.ingredients).toEqual(created.ingredients)
+    expect(recipe.instructions).toEqual(['mix', 'fry'])
+    expect(recipe.tags.map((t) => t.id)).toEqual([tag.id])
   })
 
   it('starts with no notes', async () => {
