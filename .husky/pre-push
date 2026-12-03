@@ -1,9 +1,18 @@
-npm run --silent lint &
-lint=$!
+lint() {
+  echo "lint:"
+  npm run --silent lint
+  status=$?
+  echo
+  return $status
+}
+
+lint &
+lint_pid=$!
 npm run --silent typecheck &
-typecheck=$!
-wait $lint
+typecheck_pid=$!
+
+wait $lint_pid
 lint_status=$?
-wait $typecheck
+wait $typecheck_pid
 typecheck_status=$?
 [ $lint_status -eq 0 ] && [ $typecheck_status -eq 0 ]
