@@ -105,7 +105,7 @@ export function RecipeTopBar({ recipe, titleOffscreen, onBack, onOpenScale }: Re
             icon={<Pen />}
             tooltip={t('editRecipe')}
             href={getRecipeEditUrl(recipe.id)}
-            state={{ fromView: true }}
+            state={{ backOnClose: true }}
             viewTransition
           />
         )}

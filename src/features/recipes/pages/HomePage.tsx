@@ -1,4 +1,4 @@
-import { useState, useDeferredValue, useMemo } from 'react'
+import { useDeferredValue, useMemo } from 'react'
 import { useTranslations } from 'use-intl'
 import { Archive, ListChecks, FilePlus, BookOpenText, Hammer, CircleCheck } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
@@ -25,7 +25,7 @@ import type { Recipe, RecipeStatus, Tag } from '@shared/types'
 export default function HomePage() {
   const t = useTranslations('HomePage')
   const tNav = useTranslations('Navigation')
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
   const { editor } = useEditMode()
 
@@ -45,7 +45,18 @@ export default function HomePage() {
     : tagsLoading
       ? tagParam
       : filterTags.map((tag) => tag.id)
-  const [searchQuery, setSearchQuery] = useState<string>('')
+  // The search lives in the URL, so coming back from a recipe or the editor restores it
+  const searchQuery = searchParams.get('q') ?? ''
+  const setSearchQuery = (value: string) =>
+    setSearchParams(
+      (params) => {
+        const next = new URLSearchParams(params)
+        if (value) next.set('q', value)
+        else next.delete('q')
+        return next
+      },
+      { replace: true }
+    )
   const deferredSearchQuery = useDeferredValue(searchQuery)
   const searchTerm = deferredSearchQuery.trim()
   const searching = searchTerm !== ''
@@ -158,7 +169,7 @@ export default function HomePage() {
             <TopBarSearchSelect
               mode={topBarMode}
               searchQuery={searchQuery}
-              onSearchQueryChange={(newValue) => setSearchQuery(newValue)}
+              onSearchQueryChange={setSearchQuery}
               onClearSelection={() => clear()}
               selectionLength={selection.length}
               selectActions={[
