@@ -1,1 +1,9 @@
-npm run lint && npm run typecheck
+npm run lint &
+lint=$!
+npm run typecheck &
+typecheck=$!
+wait $lint
+lint_status=$?
+wait $typecheck
+typecheck_status=$?
+[ $lint_status -eq 0 ] && [ $typecheck_status -eq 0 ]
