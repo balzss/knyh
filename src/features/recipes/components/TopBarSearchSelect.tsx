@@ -107,6 +107,8 @@ function DisplayOptionsMenu({ sections = ALL_DISPLAY_OPTION_SECTIONS }: DisplayO
                 <SelectItem value="title-desc">{t('titleDesc')}</SelectItem>
                 <SelectItem value="updated-asc">{t('updatedAsc')}</SelectItem>
                 <SelectItem value="updated-desc">{t('updatedDesc')}</SelectItem>
+                <SelectItem value="time-asc">{t('timeAsc')}</SelectItem>
+                <SelectItem value="time-desc">{t('timeDesc')}</SelectItem>
               </SelectContent>
             </Select>
           </div>

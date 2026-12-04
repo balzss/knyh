@@ -25,6 +25,8 @@ const SORT_OPTIONS: SortOption[] = [
   'title-desc',
   'updated-asc',
   'updated-desc',
+  'time-asc',
+  'time-desc',
 ]
 
 /** Reads stored JSON. Anything missing or invalid falls back to its default, field by field. */

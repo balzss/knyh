@@ -2,7 +2,14 @@ import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { shuffleArray } from '@/lib/utils'
 import { api } from '@/lib/api'
+import { parseTotalTime } from '@shared/time'
 import type { Recipe, RecipeStatus, SortOption } from '@shared/types'
+
+/** Total time in minutes. Infinity when the recipe has no readable time, so it sorts after the rest. */
+function totalMinutes(recipe: Recipe): number {
+  const time = parseTotalTime(recipe.totalTime)
+  return time ? time.hours * 60 + time.minutes : Infinity
+}
 
 type UseRecipesOptions = {
   // An array of recipe IDs to fetch. If undefined, all recipes are considered.
@@ -94,6 +101,17 @@ export const useRecipes = (options?: UseRecipesOptions) => {
           const dateA = new Date(a.updatedAt || 0).getTime()
           const dateB = new Date(b.updatedAt || 0).getTime()
           return dateB - dateA
+        })
+      case 'time-asc':
+        return [...recipes].sort((a, b) => totalMinutes(a) - totalMinutes(b))
+      case 'time-desc':
+        return [...recipes].sort((a, b) => {
+          const minutesA = totalMinutes(a)
+          const minutesB = totalMinutes(b)
+          // Recipes without a time stay last in both directions.
+          if (minutesA === Infinity || minutesB === Infinity)
+            return minutesA === minutesB ? 0 : minutesA === Infinity ? 1 : -1
+          return minutesB - minutesA
         })
       default:
         return recipes

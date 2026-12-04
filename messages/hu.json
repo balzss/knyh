@@ -287,6 +287,8 @@
     "titleDesc": "Cím Z-A",
     "updatedAsc": "Legrégebben frissített",
     "updatedDesc": "Legutóbb frissített",
+    "timeAsc": "Leggyorsabb elöl",
+    "timeDesc": "Leghosszabb elöl",
     "layout": "Elrendezés",
     "list": "Lista",
     "grid": "Rács",

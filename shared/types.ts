@@ -43,7 +43,14 @@ const tagCollator = new Intl.Collator(undefined, { sensitivity: 'base', numeric:
 export const sortTags = <T extends Tag>(tags: T[]): T[] =>
   [...tags].sort((a, b) => tagCollator.compare(a.displayName, b.displayName))
 
-export type SortOption = 'random' | 'title-asc' | 'title-desc' | 'updated-asc' | 'updated-desc'
+export type SortOption =
+  | 'random'
+  | 'title-asc'
+  | 'title-desc'
+  | 'updated-asc'
+  | 'updated-desc'
+  | 'time-asc'
+  | 'time-desc'
 
 export type UserConfig = {
   name: string

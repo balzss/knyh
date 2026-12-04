@@ -287,6 +287,8 @@
     "titleDesc": "Title Z-A",
     "updatedAsc": "Oldest updated",
     "updatedDesc": "Recently updated",
+    "timeAsc": "Quickest first",
+    "timeDesc": "Longest first",
     "layout": "Layout",
     "list": "List",
     "grid": "Grid",
