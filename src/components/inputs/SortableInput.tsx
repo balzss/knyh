@@ -54,7 +54,8 @@ export function SortableInput({
 
   const style: React.CSSProperties = {}
   if (transform) {
-    style.transform = CSS.Transform.toString(transform)
+    // Translate only: the sorting strategy's scale would stretch rows of different heights
+    style.transform = CSS.Translate.toString(transform)
     style.zIndex = 1000 // Ensure dragged item appears on top
   }
   if (transition && transform) {
