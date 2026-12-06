@@ -58,9 +58,11 @@ export default function ShoppingListPage() {
       // Never save before the server's list has loaded: it would replace that list
       if (!loaded) return
       hasUnsavedTyping.current = false
+      // A row that is still empty is only a place to type, so it isn't stored
+      const filled = (text: string) => text.trim() !== ''
       const newShoppingList: ShoppingListItem[] = [
-        ...unchecked.map((text) => ({ text, checked: false })),
-        ...checked.map((text) => ({ text, checked: true })),
+        ...unchecked.filter(filled).map((text) => ({ text, checked: false })),
+        ...checked.filter(filled).map((text) => ({ text, checked: true })),
       ]
       const json = JSON.stringify(newShoppingList)
       if (json === lastSaved.current) return
@@ -102,7 +104,8 @@ export default function ShoppingListPage() {
       const item = uncheckedItems[index]
       if (item === undefined) return
       const newUncheckedItems = uncheckedItems.filter((_, i) => i !== index)
-      const newCheckedItems = [item, ...checkedItems]
+      // Checking an empty row just drops it
+      const newCheckedItems = item.trim() === '' ? checkedItems : [item, ...checkedItems]
 
       setUncheckedItems(newUncheckedItems)
       setCheckedItems(newCheckedItems)
@@ -110,6 +113,22 @@ export default function ShoppingListPage() {
     },
     [uncheckedItems, checkedItems, saveToDatabase]
   )
+
+  // Save typed text before the page goes away, since the row may never lose focus
+  useEffect(() => {
+    const flush = () => {
+      if (hasUnsavedTyping.current) saveToDatabase(uncheckedItems, checkedItems)
+    }
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flush()
+    }
+    window.addEventListener('pagehide', flush)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      window.removeEventListener('pagehide', flush)
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [uncheckedItems, checkedItems, saveToDatabase])
 
   // Handle unchecking an item (move from checked to unchecked)
   const handleItemUnchecked = useCallback(
