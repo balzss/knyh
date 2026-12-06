@@ -57,6 +57,9 @@ export type UserConfig = {
   language: string
 }
 
+/** Longest text a shopping list item can have; the worker rejects more. */
+export const SHOPPING_ITEM_MAX_LENGTH = 500
+
 export type ShoppingListItem = {
   text: string
   checked: boolean

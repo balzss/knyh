@@ -19,7 +19,7 @@ export const useShoppingList = () => {
   const {
     data: shoppingList,
     isPending: loading,
-    error,
+    errorUpdateCount,
   } = useQuery({
     queryKey: ['shoppingList'],
     // A list the server hasn't confirmed yet is newer than anything it holds, so it wins
@@ -30,7 +30,14 @@ export const useShoppingList = () => {
     refetchInterval: 5_000,
   })
 
-  return { shoppingList: shoppingList || [], loading, error }
+  // Without the server's list there is nothing safe to edit: saving would replace it with whatever is on screen
+  const loaded = shoppingList !== undefined
+  return {
+    shoppingList: shoppingList || [],
+    loaded,
+    loading: loading && errorUpdateCount === 0,
+    failed: !loaded && errorUpdateCount > 0,
+  }
 }
 
 /**
@@ -88,7 +95,12 @@ export const useShoppingListMutations = () => {
 
   return {
     saveShoppingList: (items: ShoppingListItem[]) =>
-      void savePendingShoppingList(items).then(() => mutate(items)),
+      void savePendingShoppingList(items).then(async () => {
+        // A refetch that started before this save would bring back the old list and overwrite the edit on screen
+        await queryClient.cancelQueries({ queryKey: MUTATION_KEY })
+        queryClient.setQueryData(MUTATION_KEY, items)
+        mutate(items)
+      }),
     /** True when a save has failed and hasn't reached the server yet, including a failure that won't be retried. */
     unsynced: retrying || isError,
   }

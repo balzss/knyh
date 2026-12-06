@@ -231,7 +231,8 @@
     "uncheckAll": "Összes tétel kipálás megszüntetése",
     "removeChecked": "Kipipált tételek eltávolítása",
     "clearChecked": "Törlés",
-    "notSynced": "Még nincs szinkronizálva"
+    "notSynced": "Még nincs szinkronizálva",
+    "loadFailed": "Nem sikerült betölteni a bevásárló listát. Újrapróbálkozás…"
   },
   "IdeasPage": {
     "title": "Ötletek",

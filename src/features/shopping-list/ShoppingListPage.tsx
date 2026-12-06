@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useTranslations } from 'use-intl'
 import { motion, AnimatePresence } from 'motion/react'
 import { MoreVertical, Trash2, RotateCcw, CheckCheck, CloudOff } from 'lucide-react'
@@ -15,22 +15,26 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useShoppingList, useShoppingListMutations } from './use-shopping-list'
-import type { ShoppingListItem } from '@shared/types'
+import { SHOPPING_ITEM_MAX_LENGTH, type ShoppingListItem } from '@shared/types'
 import { usePageTitle } from '@/hooks/use-page-title'
 
 export default function ShoppingListPage() {
   const t = useTranslations('ShoppingListPage')
   usePageTitle(t('title'))
-  const { shoppingList, loading } = useShoppingList()
+  const { shoppingList, loaded, loading, failed } = useShoppingList()
   const { saveShoppingList, unsynced } = useShoppingListMutations()
 
   // Track unchecked and checked items separately
   const [uncheckedItems, setUncheckedItems] = useState<string[]>([])
   const [checkedItems, setCheckedItems] = useState<string[]>([])
 
+  // The list as last loaded or saved, so a save that changes nothing can be skipped
+  const lastSaved = useRef('')
+
   // Update items when data loads from the database
   useEffect(() => {
-    if (!loading && shoppingList) {
+    if (loaded) {
+      lastSaved.current = JSON.stringify(shoppingList)
       const unchecked: string[] = []
       const checked: string[] = []
 
@@ -45,17 +49,22 @@ export default function ShoppingListPage() {
       setUncheckedItems(unchecked)
       setCheckedItems(checked)
     }
-  }, [shoppingList, loading])
+  }, [shoppingList, loaded])
 
   const saveToDatabase = useCallback(
     (unchecked: string[], checked: string[]) => {
+      // Never save before the server's list has loaded: it would replace that list
+      if (!loaded) return
       const newShoppingList: ShoppingListItem[] = [
         ...unchecked.map((text) => ({ text, checked: false })),
         ...checked.map((text) => ({ text, checked: true })),
       ]
+      const json = JSON.stringify(newShoppingList)
+      if (json === lastSaved.current) return
+      lastSaved.current = json
       saveShoppingList(newShoppingList)
     },
-    [saveShoppingList]
+    [loaded, saveShoppingList]
   )
 
   // Handle unchecked items change from SortableList (typing, reorder, add, remove)
@@ -84,8 +93,10 @@ export default function ShoppingListPage() {
 
   // Handle checking an item (move from unchecked to checked)
   const handleItemChecked = useCallback(
-    (item: string) => {
-      const newUncheckedItems = uncheckedItems.filter((i) => i !== item)
+    (index: number) => {
+      const item = uncheckedItems[index]
+      if (item === undefined) return
+      const newUncheckedItems = uncheckedItems.filter((_, i) => i !== index)
       const newCheckedItems = [item, ...checkedItems]
 
       setUncheckedItems(newUncheckedItems)
@@ -97,8 +108,10 @@ export default function ShoppingListPage() {
 
   // Handle unchecking an item (move from checked to unchecked)
   const handleItemUnchecked = useCallback(
-    (item: string) => {
-      const newCheckedItems = checkedItems.filter((i) => i !== item)
+    (index: number) => {
+      const item = checkedItems[index]
+      if (item === undefined) return
+      const newCheckedItems = checkedItems.filter((_, i) => i !== index)
       const newUncheckedItems = [...uncheckedItems, item]
 
       setCheckedItems(newCheckedItems)
@@ -110,8 +123,8 @@ export default function ShoppingListPage() {
 
   // Handle removing a checked item completely
   const handleCheckedItemRemoved = useCallback(
-    (item: string) => {
-      const newCheckedItems = checkedItems.filter((i) => i !== item)
+    (index: number) => {
+      const newCheckedItems = checkedItems.filter((_, i) => i !== index)
       setCheckedItems(newCheckedItems)
       saveToDatabase(uncheckedItems, newCheckedItems)
     },
@@ -153,7 +166,7 @@ export default function ShoppingListPage() {
               </span>
             )}
           </div>
-          {!loading && (
+          {loaded && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <IconButton icon={<MoreVertical />} tooltip={t('moreOptions')} variant="ghost" />
@@ -181,39 +194,43 @@ export default function ShoppingListPage() {
       }
     >
       <PageLayout loading={loading}>
-        <div className="space-y-4">
-          <SortableList
-            addItemLabel={t('addItem')}
-            items={uncheckedItems}
-            onItemsChange={handleUncheckedItemsChange}
-            onItemBlur={handleUncheckedItemsBlur}
-            removeEmptyOnBlur
-            showCheckboxes={true}
-            onItemChecked={handleItemChecked}
-          />
+        {failed && <p className="text-muted-foreground">{t('loadFailed')}</p>}
+        {loaded && (
+          <div className="space-y-4">
+            <SortableList
+              addItemLabel={t('addItem')}
+              items={uncheckedItems}
+              onItemsChange={handleUncheckedItemsChange}
+              onItemBlur={handleUncheckedItemsBlur}
+              removeEmptyOnBlur
+              showCheckboxes={true}
+              maxLength={SHOPPING_ITEM_MAX_LENGTH}
+              onItemChecked={handleItemChecked}
+            />
 
-          <AnimatePresence>
-            {checkedItems.length > 0 && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.15, ease: 'easeOut' }}
-                className="overflow-hidden"
-              >
-                <CheckedItemsList
-                  items={checkedItems}
-                  onItemUnchecked={handleItemUnchecked}
-                  onItemRemoved={handleCheckedItemRemoved}
-                  onClearAll={handleRemoveChecked}
-                  checkedItemsLabel={t('checkedItems')}
-                  removeItemTooltip={t('removeItem')}
-                  clearAllLabel={t('clearChecked')}
-                />
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+            <AnimatePresence>
+              {checkedItems.length > 0 && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.15, ease: 'easeOut' }}
+                  className="overflow-hidden"
+                >
+                  <CheckedItemsList
+                    items={checkedItems}
+                    onItemUnchecked={handleItemUnchecked}
+                    onItemRemoved={handleCheckedItemRemoved}
+                    onClearAll={handleRemoveChecked}
+                    checkedItemsLabel={t('checkedItems')}
+                    removeItemTooltip={t('removeItem')}
+                    clearAllLabel={t('clearChecked')}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
       </PageLayout>
     </PageShell>
   )

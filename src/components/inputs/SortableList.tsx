@@ -39,7 +39,8 @@ type SortableListProps = {
   /** Drops an item that is still empty once focus leaves it */
   removeEmptyOnBlur?: boolean
   showCheckboxes?: boolean
-  onItemChecked?: (item: string) => void
+  onItemChecked?: (index: number) => void
+  maxLength?: number
 }
 
 export function SortableList({
@@ -53,6 +54,7 @@ export function SortableList({
   removeEmptyOnBlur = false,
   showCheckboxes = false,
   onItemChecked,
+  maxLength,
 }: SortableListProps) {
   const dndId = useId()
   // Start with the given items so the first paint isn't empty
@@ -243,7 +245,7 @@ export function SortableList({
             strategy={verticalListSortingStrategy}
           >
             <AnimatePresence>
-              {internalItems.map(({ id, value, autoFocus, noAnimate }) => (
+              {internalItems.map(({ id, value, autoFocus, noAnimate }, index) => (
                 <SortableInput
                   key={id}
                   id={id}
@@ -257,7 +259,8 @@ export function SortableList({
                   multiLine={multiLine}
                   noAnimate={noAnimate}
                   showCheckbox={showCheckboxes}
-                  onItemChecked={() => onItemChecked?.(value)}
+                  onItemChecked={() => onItemChecked?.(index)}
+                  maxLength={maxLength}
                 />
               ))}
             </AnimatePresence>

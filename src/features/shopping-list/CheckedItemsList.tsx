@@ -7,8 +7,8 @@ import { IconButton } from '@/components/inputs/IconButton'
 
 type CheckedItemsListProps = {
   items: string[]
-  onItemUnchecked: (item: string) => void
-  onItemRemoved: (item: string) => void
+  onItemUnchecked: (index: number) => void
+  onItemRemoved: (index: number) => void
   onClearAll: () => void
   className?: string
   checkedItemsLabel?: string
@@ -39,16 +39,16 @@ export function CheckedItemsList({
   clearAllLabel = 'Clear',
 }: CheckedItemsListProps) {
   const [isOpen, setIsOpen] = useState(true)
-  const [unchecking, setUnchecking] = useState<string | null>(null)
+  const [unchecking, setUnchecking] = useState<number | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(timer.current), [])
 
   // Show the box clear before the row leaves
-  const handleUncheck = (item: string) => {
-    setUnchecking(item)
+  const handleUncheck = (index: number) => {
+    setUnchecking(index)
     timer.current = setTimeout(() => {
       setUnchecking(null)
-      onItemUnchecked(item)
+      onItemUnchecked(index)
     }, UNCHECK_DELAY_MS)
   }
 
@@ -106,10 +106,10 @@ export function CheckedItemsList({
                     <div className="relative flex items-center max-w-2xl w-full mb-2">
                       <span className="ml-8 p-2 absolute left-0 top-0 bottom-0 flex items-center gap-2">
                         <Checkbox
-                          checked={unchecking !== item}
-                          onCheckedChange={() => handleUncheck(item)}
+                          checked={unchecking !== index}
+                          onCheckedChange={() => handleUncheck(index)}
                           className="data-[state=checked]:bg-muted-foreground data-[state=checked]:text-black border-muted-foreground"
-                          id={`checked-${item}`}
+                          id={`checked-${keys[index]}`}
                         />
                       </span>
                       <div className="pl-[4.25rem] pr-3 py-2 border-0 line-through text-muted-foreground w-full">
@@ -121,7 +121,7 @@ export function CheckedItemsList({
                           variant="ghost"
                           icon={<X />}
                           tooltip={removeItemTooltip}
-                          onClick={() => onItemRemoved(item)}
+                          onClick={() => onItemRemoved(index)}
                           type="button"
                         />
                       </span>

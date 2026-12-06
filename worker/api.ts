@@ -3,7 +3,7 @@ import { z, ZodError } from 'zod'
 import { isEditor, requireEditor, sameOriginWrites } from './auth'
 import type { Env } from './env'
 import * as db from './db'
-import { RECIPE_STATUSES } from '../shared/types'
+import { RECIPE_STATUSES, SHOPPING_ITEM_MAX_LENGTH } from '../shared/types'
 import {
   isValidDatabaseSchema,
   normalizeImportData,
@@ -76,7 +76,9 @@ const ideaRestoreSchema = z.object({
   }),
 })
 const ideaOrderSchema = z.object({ ids: z.array(z.string()) })
-const shoppingListSchema = z.array(z.object({ text: z.string().max(500), checked: z.boolean() }))
+const shoppingListSchema = z.array(
+  z.object({ text: z.string().max(SHOPPING_ITEM_MAX_LENGTH), checked: z.boolean() })
+)
 
 export const api = new Hono<{ Bindings: Env }>()
 

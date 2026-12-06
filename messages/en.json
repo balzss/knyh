@@ -231,7 +231,8 @@
     "uncheckAll": "Uncheck all items",
     "removeChecked": "Remove checked items",
     "clearChecked": "Clear",
-    "notSynced": "Not synced yet"
+    "notSynced": "Not synced yet",
+    "loadFailed": "Couldn't load the shopping list. Trying again…"
   },
   "IdeasPage": {
     "title": "Ideas",
