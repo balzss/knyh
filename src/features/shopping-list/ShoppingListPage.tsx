@@ -30,10 +30,12 @@ export default function ShoppingListPage() {
 
   // The list as last loaded or saved, so a save that changes nothing can be skipped
   const lastSaved = useRef('')
+  // Text typed into a row that hasn't been saved yet. Newer data from the server must not replace it.
+  const hasUnsavedTyping = useRef(false)
 
   // Update items when data loads from the database
   useEffect(() => {
-    if (loaded) {
+    if (loaded && !hasUnsavedTyping.current) {
       lastSaved.current = JSON.stringify(shoppingList)
       const unchecked: string[] = []
       const checked: string[] = []
@@ -55,6 +57,7 @@ export default function ShoppingListPage() {
     (unchecked: string[], checked: string[]) => {
       // Never save before the server's list has loaded: it would replace that list
       if (!loaded) return
+      hasUnsavedTyping.current = false
       const newShoppingList: ShoppingListItem[] = [
         ...unchecked.map((text) => ({ text, checked: false })),
         ...checked.map((text) => ({ text, checked: true })),
@@ -75,7 +78,9 @@ export default function ShoppingListPage() {
         newItems.length === uncheckedItems.length &&
         newItems.filter((item, i) => item !== uncheckedItems[i]).length === 1
       setUncheckedItems(newItems)
-      if (!isTyping) {
+      if (isTyping) {
+        hasUnsavedTyping.current = true
+      } else {
         saveToDatabase(newItems, checkedItems)
       }
     },
