@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, ApiError } from '@/lib/api'
 import { useEditMode } from '@/app/providers/EditModeProvider'
 import {
@@ -80,12 +80,16 @@ export const useShoppingListMutations = () => {
     }
   }, [queryClient, mutate])
 
-  const saving = useIsMutating({ mutationKey: MUTATION_KEY }) > 0
+  // A save that is still on its first attempt is just in flight, so only retries count
+  const retrying = useMutationState({
+    filters: { mutationKey: MUTATION_KEY, status: 'pending' },
+    select: (mutation) => mutation.state.failureCount > 0,
+  }).some(Boolean)
 
   return {
     saveShoppingList: (items: ShoppingListItem[]) =>
       void savePendingShoppingList(items).then(() => mutate(items)),
-    /** True while a save hasn't reached the server, including after a failure that won't be retried. */
-    unsynced: saving || isError,
+    /** True when a save has failed and hasn't reached the server yet, including a failure that won't be retried. */
+    unsynced: retrying || isError,
   }
 }
