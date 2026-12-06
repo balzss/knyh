@@ -309,6 +309,10 @@
     "description": "The page you are looking for does not exist.",
     "home": "Back to recipes"
   },
+  "ErrorPage": {
+    "title": "Something went wrong",
+    "retry": "Reload"
+  },
   "EditorOnly": {
     "title": "Sign in to edit",
     "description": "Only the owner can add or change recipes and use the shopping list.",

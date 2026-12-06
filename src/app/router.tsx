@@ -11,6 +11,7 @@ import HomePage from '@/features/recipes/pages/HomePage'
 import { BottomNav } from '@/app/layout/BottomNav'
 import { RecipeRoute } from '@/features/recipes/routes'
 import NotFoundPage from './NotFoundPage'
+import ErrorPage from './ErrorPage'
 
 // Secondary pages load on demand to keep the first bundle small. They are also fetched when the
 // browser is idle, so opening one rarely waits on the network.
@@ -58,39 +59,45 @@ function Root() {
 export const router = createBrowserRouter([
   {
     element: <Root />,
+    // Inside Root, so providers and the shell survive a page that throws
     children: [
-      { path: '/', element: <HomePage /> },
       {
-        path: '/archive',
-        lazy: async () => {
-          const [{ default: ArchivePage }, { EditorOnly }] = await Promise.all([
-            pages.archive(),
-            import('@/components/layout/EditorOnly'),
-          ])
-          return {
-            Component: () => (
-              <EditorOnly>
-                <ArchivePage />
-              </EditorOnly>
-            ),
-          }
-        },
+        errorElement: <ErrorPage />,
+        children: [
+          { path: '/', element: <HomePage /> },
+          {
+            path: '/archive',
+            lazy: async () => {
+              const [{ default: ArchivePage }, { EditorOnly }] = await Promise.all([
+                pages.archive(),
+                import('@/components/layout/EditorOnly'),
+              ])
+              return {
+                Component: () => (
+                  <EditorOnly>
+                    <ArchivePage />
+                  </EditorOnly>
+                ),
+              }
+            },
+          },
+          { path: '/ideas', lazy: lazyDefault(pages.ideas) },
+          { path: '/settings', lazy: lazyDefault(pages.settings) },
+          { path: '/shopping-list', lazy: lazyDefault(pages.shoppingList) },
+          {
+            path: '/r/new',
+            lazy: async () => ({ Component: (await pages.edit()).NewRecipeRoute }),
+          },
+          { path: '/r/:id', element: <RecipeRoute /> },
+          {
+            path: '/r/:id/edit',
+            lazy: async () => ({ Component: (await pages.edit()).EditRecipeRoute }),
+          },
+          { path: '/recipes/:id', element: <LegacyRecipeRedirect /> },
+          { path: '/recipes/:id/edit', element: <LegacyRecipeRedirect suffix="/edit" /> },
+          { path: '*', element: <NotFoundPage /> },
+        ],
       },
-      { path: '/ideas', lazy: lazyDefault(pages.ideas) },
-      { path: '/settings', lazy: lazyDefault(pages.settings) },
-      { path: '/shopping-list', lazy: lazyDefault(pages.shoppingList) },
-      {
-        path: '/r/new',
-        lazy: async () => ({ Component: (await pages.edit()).NewRecipeRoute }),
-      },
-      { path: '/r/:id', element: <RecipeRoute /> },
-      {
-        path: '/r/:id/edit',
-        lazy: async () => ({ Component: (await pages.edit()).EditRecipeRoute }),
-      },
-      { path: '/recipes/:id', element: <LegacyRecipeRedirect /> },
-      { path: '/recipes/:id/edit', element: <LegacyRecipeRedirect suffix="/edit" /> },
-      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ])

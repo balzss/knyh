@@ -309,6 +309,10 @@
     "description": "A keresett oldal nem létezik.",
     "home": "Vissza a receptekhez"
   },
+  "ErrorPage": {
+    "title": "Valami hiba történt",
+    "retry": "Újratöltés"
+  },
   "EditorOnly": {
     "title": "Belépés a szerkesztéshez",
     "description": "Csak a tulajdonos adhat hozzá vagy módosíthat recepteket, és használhatja a bevásárlólistát.",
