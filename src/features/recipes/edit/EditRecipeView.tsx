@@ -90,10 +90,10 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
   // The recipe's updatedAt when the editor opened. A later value means a save happened here.
   const openedUpdatedAt = useRef<number | undefined>(undefined)
   if (recipeToEdit && openedUpdatedAt.current === undefined) {
-    openedUpdatedAt.current = recipeToEdit.updatedAt.getTime()
+    openedUpdatedAt.current = new Date(recipeToEdit.updatedAt).getTime()
   }
   const savedHere =
-    Boolean(recipeToEdit) && recipeToEdit?.updatedAt.getTime() !== openedUpdatedAt.current
+    Boolean(recipeToEdit) && new Date(recipeToEdit!.updatedAt).getTime() !== openedUpdatedAt.current
   usePageTitle(recipeToEdit ? `${t('editRecipe')}: ${recipeToEdit.title}` : t('newRecipe'))
   const inNewRecipeMode = !recipeId // if there is no recipe id, this is a new recipe
 
