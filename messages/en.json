@@ -219,7 +219,11 @@
     "format_json": "JSON link (.json)",
     "format_text": "Text",
     "textCopied": "Text copied to clipboard",
-    "copyText": "Copy text"
+    "copyText": "Copy text",
+    "format_image": "Image",
+    "imageCopied": "Image copied to clipboard",
+    "copyImage": "Copy image",
+    "imageFailed": "Couldn't create the image"
   },
   "ShoppingListPage": {
     "title": "Shopping list",

@@ -219,7 +219,11 @@
     "format_json": "JSON link (.json)",
     "format_text": "Szöveg",
     "textCopied": "A szöveg a vágólapra másolva",
-    "copyText": "Szöveg másolása"
+    "copyText": "Szöveg másolása",
+    "format_image": "Kép",
+    "imageCopied": "A kép a vágólapra másolva",
+    "copyImage": "Kép másolása",
+    "imageFailed": "A képet nem sikerült elkészíteni"
   },
   "ShoppingListPage": {
     "title": "Bevásárló lista",
