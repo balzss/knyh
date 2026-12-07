@@ -14,14 +14,16 @@ const color = {
 type RecipeImageCardProps = {
   recipe: Recipe
   /** The element that gets rendered into the image */
-  cardRef: React.Ref<HTMLDivElement>
+  cardRef?: React.Ref<HTMLDivElement>
+  /** Fills the width it is given with no padding, for the printed page, instead of the image width */
+  fitPage?: boolean
 }
 
 /**
  * The recipe laid out for an image. It uses fixed light colors and inline styles, so the image
- * looks the same whatever theme or screen size the visitor has.
+ * looks the same whatever theme or screen size the visitor has. The printed page uses it too.
  */
-export function RecipeImageCard({ recipe, cardRef }: RecipeImageCardProps) {
+export function RecipeImageCard({ recipe, cardRef, fitPage }: RecipeImageCardProps) {
   const t = useTranslations('RecipeView')
   const formatTotalTime = useFormatTotalTime()
   const details = [recipe.yield, formatTotalTime(recipe.totalTime)].filter(Boolean).join('  ·  ')
@@ -34,15 +36,16 @@ export function RecipeImageCard({ recipe, cardRef }: RecipeImageCardProps) {
     letterSpacing: '0.08em',
     textTransform: 'uppercase',
     color: color.muted,
+    breakAfter: 'avoid',
   }
 
   return (
     <div
       ref={cardRef}
       style={{
-        width: RECIPE_IMAGE_WIDTH,
+        width: fitPage ? '100%' : RECIPE_IMAGE_WIDTH,
         boxSizing: 'border-box',
-        padding: 28,
+        padding: fitPage ? 0 : 28,
         background: color.background,
         color: color.text,
         fontFamily:
@@ -62,7 +65,7 @@ export function RecipeImageCard({ recipe, cardRef }: RecipeImageCardProps) {
               {group.label && <h3 style={{ margin: '0 0 4px', fontSize: 20 }}>{group.label}</h3>}
               <ul style={{ margin: 0, paddingLeft: 28, listStyle: 'disc' }}>
                 {group.items.map((item, itemIndex) => (
-                  <li key={itemIndex} style={{ padding: '2px 0 2px 4px' }}>
+                  <li key={itemIndex} style={{ padding: '2px 0 2px 4px', breakInside: 'avoid' }}>
                     {item}
                   </li>
                 ))}
@@ -77,7 +80,7 @@ export function RecipeImageCard({ recipe, cardRef }: RecipeImageCardProps) {
           <h2 style={heading}>{t('instructions')}</h2>
           <ol style={{ margin: 0, paddingLeft: 28, listStyle: 'decimal' }}>
             {recipe.instructions.map((step, index) => (
-              <li key={index} style={{ marginBottom: 12, paddingLeft: 4 }}>
+              <li key={index} style={{ marginBottom: 12, paddingLeft: 4, breakInside: 'avoid' }}>
                 {step}
               </li>
             ))}

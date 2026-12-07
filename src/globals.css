@@ -157,6 +157,30 @@ input[type='search'] {
   }
 }
 
+/* Printing shows only the print version of the recipe, on white. */
+#print-recipe {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  body > *:not(#print-recipe) {
+    display: none !important;
+  }
+
+  #print-recipe {
+    display: block;
+  }
+}
+
 @keyframes page-fade {
   from {
     opacity: 0;

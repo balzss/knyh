@@ -4,6 +4,7 @@ import {
   Pen,
   EllipsisVertical,
   Share2,
+  Printer,
   Trash2,
   Archive,
   Calculator,
@@ -19,6 +20,7 @@ import {
 import { IconButton } from '@/components/inputs/IconButton'
 import { BackButton } from '@/components/layout/BackButton'
 import { myToast } from '@/components/feedback/toast'
+import { PrintRecipe } from '@/features/recipes/components/PrintRecipe'
 import { ShareDialog } from '@/features/recipes/components/ShareDialog'
 import { useRecipeMutations } from '@/features/recipes/hooks/use-recipe-mutations'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
@@ -114,6 +116,7 @@ export function RecipeTopBar({ recipe, titleOffscreen, onBack, onOpenScale }: Re
           trigger={<IconButton icon={<Share2 />} tooltip={t('shareRecipe')} />}
           recipeUrl={window.location.href}
         />
+        <PrintRecipe recipe={recipe} />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <IconButton icon={<EllipsisVertical />} tooltip={t('moreOptions')} />
@@ -122,6 +125,10 @@ export function RecipeTopBar({ recipe, titleOffscreen, onBack, onOpenScale }: Re
             <DropdownMenuItem onClick={onOpenScale}>
               <Calculator className="mr-2 h-4 w-4" />
               {t('adjustAmounts')}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => window.print()}>
+              <Printer className="mr-2 h-4 w-4" />
+              {t('printRecipe')}
             </DropdownMenuItem>
             {editor && (
               <>

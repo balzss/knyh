@@ -179,6 +179,7 @@
     "closeRecipe": "Close recipe",
     "editRecipe": "Edit recipe",
     "shareRecipe": "Share recipe",
+    "printRecipe": "Print recipe",
     "shareTitle": "Recipe | {title}",
     "deleteRecipe": "Delete recipe",
     "archiveRecipe": "Archive recipe",
