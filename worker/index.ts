@@ -67,7 +67,11 @@ app.get('/r/:id', async (c) => {
     ['text/markdown', '.md'],
     ['application/json', '.json'],
   ]
+  // The markup in #root is for visitors that don't run scripts. Hide it as soon as scripts run,
+  // so it doesn't flash before React mounts.
   const head =
+    '<style>.js #root>main{display:none}</style>' +
+    '<script>document.documentElement.classList.add("js")</script>' +
     tags.map(([k, v]) => `<meta property="${k}" content="${escapeHtml(v)}" />`).join('') +
     alternates
       .map(([type, ext]) => `<link rel="alternate" type="${type}" href="${pageUrl}${ext}" />`)
