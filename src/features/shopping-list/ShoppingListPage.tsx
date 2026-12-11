@@ -36,7 +36,11 @@ export default function ShoppingListPage() {
   // Update items when data loads from the database
   useEffect(() => {
     if (loaded && !hasUnsavedTyping.current) {
-      lastSaved.current = JSON.stringify(shoppingList)
+      const json = JSON.stringify(shoppingList)
+      // This is the list we just saved. The rows on screen already match it, apart from empty
+      // rows that aren't stored, and rebuilding from it would drop the row being typed into.
+      if (json === lastSaved.current) return
+      lastSaved.current = json
       const unchecked: string[] = []
       const checked: string[] = []
 
