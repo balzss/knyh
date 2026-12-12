@@ -13,8 +13,9 @@ const MUTATION_KEY = ['shoppingList']
 
 /**
  * Hook to fetch shopping list items. The list is only readable in edit mode.
+ * Pass `poll` on the page that edits the list, so changes from another device show up there.
  */
-export const useShoppingList = () => {
+export const useShoppingList = ({ poll = false }: { poll?: boolean } = {}) => {
   const { editor } = useEditMode()
   const {
     data: shoppingList,
@@ -26,8 +27,7 @@ export const useShoppingList = () => {
     queryFn: async () =>
       (await loadPendingShoppingList()) ?? api<ShoppingListItem[]>('/api/shopping-list'),
     enabled: editor,
-    // Pick up changes made on another device while this one stays open
-    refetchInterval: 5_000,
+    refetchInterval: poll ? 5_000 : false,
   })
 
   // Without the server's list there is nothing safe to edit: saving would replace it with whatever is on screen

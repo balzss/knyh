@@ -21,7 +21,7 @@ import { usePageTitle } from '@/hooks/use-page-title'
 export default function ShoppingListPage() {
   const t = useTranslations('ShoppingListPage')
   usePageTitle(t('title'))
-  const { shoppingList, loaded, loading, failed } = useShoppingList()
+  const { shoppingList, loaded, loading, failed } = useShoppingList({ poll: true })
   const { saveShoppingList, unsynced } = useShoppingListMutations()
 
   // Track unchecked and checked items separately
