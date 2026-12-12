@@ -8,24 +8,21 @@ import {
 } from 'react-router-dom'
 import Providers from '@/app/providers/index'
 import HomePage from '@/features/recipes/pages/HomePage'
+import IdeasPage from '@/features/ideas/IdeasPage'
+import SettingsPage from '@/features/settings/SettingsPage'
+import ShoppingListPage from '@/features/shopping-list/ShoppingListPage'
 import { BottomNav } from '@/app/layout/BottomNav'
 import { RecipeRoute } from '@/features/recipes/routes'
 import NotFoundPage from './NotFoundPage'
 import ErrorPage from './ErrorPage'
 
-// Secondary pages load on demand to keep the first bundle small. They are also fetched when the
-// browser is idle, so opening one rarely waits on the network.
+// The archive and the editor load on demand to keep the first bundle small. They are also fetched
+// when the browser is idle, so opening one rarely waits on the network. The pages reached from the
+// bottom nav are small and bundled, so switching between them never waits.
 const pages = {
   archive: () => import('@/features/recipes/pages/ArchivePage'),
-  ideas: () => import('@/features/ideas/IdeasPage'),
-  settings: () => import('@/features/settings/SettingsPage'),
-  shoppingList: () => import('@/features/shopping-list/ShoppingListPage'),
   edit: () => import('@/features/recipes/edit/routes'),
 }
-
-const lazyDefault = (load: () => Promise<{ default: React.ComponentType }>) => async () => ({
-  Component: (await load()).default,
-})
 
 const preloadPages = () => Object.values(pages).forEach((load) => load().catch(() => {}))
 if (typeof window !== 'undefined') {
@@ -81,9 +78,9 @@ export const router = createBrowserRouter([
               }
             },
           },
-          { path: '/ideas', lazy: lazyDefault(pages.ideas) },
-          { path: '/settings', lazy: lazyDefault(pages.settings) },
-          { path: '/shopping-list', lazy: lazyDefault(pages.shoppingList) },
+          { path: '/ideas', element: <IdeasPage /> },
+          { path: '/settings', element: <SettingsPage /> },
+          { path: '/shopping-list', element: <ShoppingListPage /> },
           {
             path: '/r/new',
             lazy: async () => ({ Component: (await pages.edit()).NewRecipeRoute }),
