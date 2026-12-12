@@ -40,6 +40,8 @@ const persister = createAsyncStoragePersister({
     removeItem: (key) => del(key),
   },
   key: CACHE_KEY,
+  // Each save serializes the whole cache, so batch the bursts that page changes and refetches cause
+  throttleTime: 5_000,
 })
 
 // Drops the persisted cache so the next user on this device doesn't see it (call on sign-out).
